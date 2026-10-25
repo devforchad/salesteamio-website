@@ -1,28 +1,43 @@
-import { FormEvent, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import './styles.css'
+import './site.css'
 import './kit.css'
-import { ArrowIcon } from './arrow'
-import { contactEmail, DEFAULT_FORM_ENDPOINT, sendContact } from './contact'
+import { FormMessage, Honeypot, normalizeHandle, useFormSubmit } from './forms'
+import { Sheet, SiteFooter, SiteHeader, tabStyle, useScrollSpy, type Tab } from './layout'
 
 // Stripe Payment Link for the kit. Empty until Chad creates it in Stripe;
 // while empty, the buy buttons scroll to the waitlist form instead.
 const KIT_PAYMENT_LINK = import.meta.env.VITE_KIT_PAYMENT_LINK?.trim() || ''
 
-const DEMO_URL = 'https://demo.salesteamio.com/supple-warriors-sms-agent'
 const buyHref = KIT_PAYMENT_LINK || '#waitlist'
 const buyLabel = KIT_PAYMENT_LINK ? 'Get the kit for $27 ↗' : 'Join the launch list'
 
-const contents = [
-  ['00', 'Start here · 7-day plan'],
-  ['01', 'The 3 leaks audit'],
-  ['02', 'Link-in-bio page template'],
-  ['03', 'Lead magnet blueprints'],
-  ['04', '5-email welcome sequence'],
-  ['05', 'Hook bank · 50 hooks'],
-  ['06', 'DM scripts'],
-  ['07', 'AI prompt pack · 12 prompts'],
-  ['08', 'Tracking sheet'],
+const tabs: Tab[] = [
+  { href: '#top', label: 'Overview' },
+  { href: '#inside', label: 'What’s inside' },
+  { href: '#who', label: 'Who it’s for' },
+  { href: '#faq', label: 'FAQ' },
+]
+
+// module number, name, what it does
+const modules = [
+  ['00', 'Start here · 7-day plan', 'A day-by-day plan that takes you from audit to launch in a week.'],
+  ['01', 'The 3 leaks audit', 'Score your current setup in 10 minutes and see exactly what to fix first.'],
+  ['02', 'Link-in-bio page template', 'A fast, mobile-first opt-in page you can publish free and connect to your email tool.'],
+  ['03', 'Lead magnet blueprints', 'Five formats that work for coaches, with outlines you can fill in.'],
+  ['04', '5-email welcome sequence', 'Fully written, with brackets to customise and send timing for each email.'],
+  ['05', 'Hook bank · 50 hooks', '50 hooks sorted by type, for reels, stories and captions.'],
+  ['06', 'DM scripts', 'Openers, follow-ups, objection replies and a keyword DM flow.'],
+  ['07', 'AI prompt pack · 12 prompts', '12 copy-paste prompts to write hooks, emails and page copy in your voice.'],
+  ['08', 'Tracking sheet', 'The handful of numbers that tell you what’s working.'],
+]
+
+const week = [
+  ['Day 1', 'Audit your setup'],
+  ['Day 2', 'Pick and outline your lead magnet'],
+  ['Day 3', 'Publish your page'],
+  ['Day 4', 'Load your welcome emails'],
+  ['Day 5', 'Plan a week of hooks'],
+  ['Days 6–7', 'Launch it in your bio and stories'],
 ]
 
 const forYou = [
@@ -38,183 +53,123 @@ const notForYou: React.ReactNode[] = [
   'You’re looking for a guaranteed income number',
 ]
 
-const inside = [
-  ['The 3 leaks audit', 'Score your current setup in 10 minutes and see exactly what to fix first.'],
-  ['Link-in-bio page template', 'A fast, mobile-first opt-in page you can publish free and connect to your email tool.'],
-  ['Lead magnet blueprints', 'Five formats that work for coaches, with outlines you can fill in.'],
-  ['5-email welcome sequence', 'Fully written, with brackets to customise and send timing for each email.'],
-  ['Hook bank', '50 hooks sorted by type, for reels, stories and captions.'],
-  ['DM scripts', 'Openers, follow-ups, objection replies and a keyword DM flow.'],
-  ['AI prompt pack', '12 copy-paste prompts to write hooks, emails and page copy in your voice.'],
-  ['Tracking sheet', 'The handful of numbers that tell you what’s working.'],
-]
-
-const steps = [
-  ['DAY 1', 'Audit your setup'],
-  ['DAY 2', 'Pick and outline your lead magnet'],
-  ['DAY 3', 'Publish your page'],
-  ['DAY 4', 'Load your welcome emails'],
-  ['DAY 5', 'Plan a week of hooks'],
-  ['DAYS 6–7', 'Launch it in your bio and stories'],
-]
-
 const faqs: [string, React.ReactNode][] = [
   ['What format is it?', 'A download with simple guides, a ready-to-edit page template and copy-paste scripts. It works on any computer.'],
   ['Do I need any software?', 'Just an email tool you probably already have, like Kit, Mailchimp, Beehiiv or Kajabi. Free plans work.'],
-  ['Is there a refund?', 'Yes. If it isn’t useful, email me within 14 days and I’ll refund you.'],
+  ['Is there a refund?', 'Yes. Email me within 14 days and I’ll refund you, no questions.'],
   ['Will this guarantee more sales?', 'No. It gives you the system. Results depend on your offer and how much you post.'],
   ['Can you just build it for me?', <>Yes, that’s <a href="/client-engine/">Client Engine</a>.</>],
 ]
 
-function BuyButton({ className = 'button primary' }: { className?: string }) {
-  return <a className={className} href={buyHref}>{buyLabel}{!KIT_PAYMENT_LINK && <> <span><ArrowIcon dir="up-right" /></span></>}</a>
+function Head({ n, id, children }: { n: number; id: string; children: React.ReactNode }) {
+  return <header className="divider"><h2 id={id}><span className="num">{n}</span> {children}</h2></header>
 }
 
-function KitVisual() {
-  return <div className="system-visual kit-visual" role="img" aria-label="The kit contains nine parts: a start-here 7-day plan, the 3 leaks audit, a link-in-bio page template, lead magnet blueprints, a 5-email welcome sequence, a bank of 50 hooks, DM scripts, a pack of 12 AI prompts and a tracking sheet">
-    <div className="visual-glow"></div>
-    <div className="visual-frame">
-      <div className="visual-header"><span><i></i> INSIDE THE KIT</span><small>9 parts</small></div>
-      <ol className="kit-list">
-        {contents.map(([number, title]) => <li key={number}><small>{number}</small><b>{title}</b></li>)}
-      </ol>
-    </div>
+function BuyButton() {
+  return <a className="btn" href={buyHref}>{buyLabel}</a>
+}
+
+function Waitlist() {
+  const { status, submit } = useFormSubmit(data => {
+    const handle = normalizeHandle(data.get('instagram'))
+    const message = ['[Kit waitlist]', `Instagram: ${handle || 'none'}`].join('\n')
+    return {
+      company: handle,
+      message,
+      subject: `Kit waitlist — ${data.get('name')}`,
+      body: `Name: ${data.get('name')}\nEmail: ${data.get('email')}\n\n${message}`,
+    }
+  })
+  return <div aria-live="polite" aria-atomic="true">
+    {status === 'success'
+      ? <div className="quick"><div className="form-confirmation" role="status"><h3>You’re on the list</h3><p>I’ll email you when the kit is live.</p></div></div>
+      : <form className="quick" onSubmit={submit}>
+        <div className="fld"><label htmlFor="w-name">Name</label><input id="w-name" name="name" required autoComplete="name" /></div>
+        <div className="fld"><label htmlFor="w-email">Email</label><input id="w-email" name="email" type="email" required autoComplete="email" /></div>
+        <div className="fld"><label htmlFor="w-ig">Instagram handle <span>optional</span></label><input id="w-ig" name="instagram" placeholder="@yourhandle" autoComplete="off" autoCapitalize="none" /></div>
+        <Honeypot />
+        <div className="quick-actions">
+          <button className="btn" type="submit" disabled={status === 'submitting'}>{status === 'submitting' ? 'Adding you…' : 'Join the launch list'}</button>
+          <p className="fine"><a href="/privacy/">Privacy</a></p>
+        </div>
+        <FormMessage status={status} failure="You weren’t added." />
+      </form>}
   </div>
 }
 
-function SectionHead({ children }: { children: React.ReactNode }) {
-  return <div className="ce-head"><h2>{children}</h2></div>
-}
-
-type FormStatus = 'idle' | 'submitting' | 'success' | 'error' | 'mailto'
-
 function App() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [formStatus, setFormStatus] = useState<FormStatus>('idle')
-  const submitting = useRef(false)
-  const menuButton = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    if (!menuOpen) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      setMenuOpen(false)
-      menuButton.current?.focus()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [menuOpen])
-
-  function closeMenu() { setMenuOpen(false) }
-  async function submitForm(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = event.currentTarget
-    if (!form.checkValidity()) { form.reportValidity(); return }
-    if (submitting.current) return
-    const data = new FormData(form)
-    if (data.get('website')) { setFormStatus('success'); return }
-    const rawHandle = String(data.get('instagram') ?? '').trim().replace(/^@+/, '')
-    const handle = rawHandle ? `@${rawHandle}` : ''
-    const message = ['[Kit waitlist]', `Instagram: ${handle || 'none'}`].join('\n')
-    const endpoint = import.meta.env.VITE_FORM_ENDPOINT?.trim() || DEFAULT_FORM_ENDPOINT
-    if (!endpoint) {
-      setFormStatus('mailto')
-      const subject = encodeURIComponent(`Kit waitlist — ${data.get('name')}`)
-      const body = encodeURIComponent(`Name: ${data.get('name')}\nEmail: ${data.get('email')}\n\n${message}`)
-      window.location.href = `mailto:${contactEmail}?subject=${subject}&body=${body}`
-      return
-    }
-    submitting.current = true
-    setFormStatus('submitting')
-    try {
-      await sendContact({
-        name: data.get('name'),
-        email: data.get('email'),
-        company: handle,
-        message,
-        website: data.get('website'),
-      }, endpoint)
-      setFormStatus('success')
-    } catch {
-      setFormStatus('error')
-    } finally {
-      submitting.current = false
-    }
-  }
-
-  return <>
-    <a className="skip-link" href="#main">Skip to content</a>
-    <header className="site-header">
-      <a className="brand" href="/" aria-label="Sales Team IO home"><img src="/assets/logo-33.png" srcSet="/assets/logo-33.png 1x, /assets/logo-66.png 2x, /assets/logo-132.png 4x" width="33" height="33" alt="" /><span>SALES TEAM <b>IO</b></span></a>
-      <button ref={menuButton} className="menu-button" aria-label="Toggle navigation" aria-controls="primary-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><i></i><i></i></button>
-      <nav id="primary-navigation" className={menuOpen ? 'open' : ''} aria-label="Primary navigation">
-        <a href="#inside" onClick={closeMenu}>What’s inside</a><a href="#who" onClick={closeMenu}>Who it’s for</a><a href="#faq" onClick={closeMenu}>FAQ</a>
-        <a className="nav-cta" href={buyHref} onClick={closeMenu}>{buyLabel}{!KIT_PAYMENT_LINK && <> <span><ArrowIcon dir="up-right" /></span></>}</a>
-      </nav>
-    </header>
-    <main id="main">
-      <section className="hero" id="top">
-        <div className="hero-copy">
-          <h1>Stop losing the followers <em>your content already won.</em></h1>
-          <p className="hero-text">The do-it-yourself version of the system I build for coaches and creators: a link-in-bio page, a welcome email sequence, 50 hooks, DM scripts and AI prompts. Set it up in a week, without hiring anyone.</p>
-          <div className="actions"><BuyButton /><a className="button secondary" href="/client-engine/">Want it built for you? <span><ArrowIcon dir="up-right" /></span></a></div>
-          <p className="microcopy"><span className="dot"></span> {KIT_PAYMENT_LINK ? 'One-time $27. Instant download.' : 'Launching shortly. Join the list and get it first at $27.'}</p>
+  useScrollSpy('top')
+  return <Sheet>
+    <SiteHeader tabs={tabs} cta={{ href: buyHref, label: buyLabel }} other={{ href: '/', label: 'Sales teams' }} tagline="Lead systems for coaches and creators" />
+    <main>
+      {/* 1 · OVERVIEW */}
+      <section className="cover" id="top" style={tabStyle(1)} aria-labelledby="cover-title">
+        <div className="cover-main">
+          <h1 id="cover-title">Stop losing the followers your content already won.</h1>
+          <p className="lede">The do-it-yourself version of the 60-Second Lead Loop: a link-in-bio page template, a welcome email sequence, 50 hooks, DM scripts and AI prompts. Set it up in a week, without hiring anyone.</p>
+          <div className="buy">
+            <BuyButton />
+            <a className="link" href="/client-engine/">Want it built for you?</a>
+          </div>
+          <p className="fine">{KIT_PAYMENT_LINK ? 'One-time $27. Instant download.' : 'Launching shortly. Join the list and get it first at $27.'}</p>
+          <p className="fine">Free first: <a className="link" href="/client-engine/#teardown">get a Lead Leak Teardown</a> of your current page.</p>
         </div>
-        <KitVisual />
+        <aside className="proof" aria-labelledby="week-title">
+          <h2 id="week-title">Set up in 7 days</h2>
+          <ol className="week">
+            {week.map(([day, what]) => <li key={day}><b>{day}</b><span>{what}</span></li>)}
+          </ol>
+        </aside>
       </section>
 
-      <section className="section ce-leak" id="who">
-        <SectionHead>Built for creators who <em>already sell something.</em></SectionHead>
-        <div className="ce-grid kit-fit">
-          <article className="ce-card"><h3>For you if</h3><ul className="kit-checks">{forYou.map(item => <li key={item}>{item}</li>)}</ul></article>
-          <article className="ce-card"><h3>Not for you if</h3><ul className="kit-checks kit-crosses">{notForYou.map((item, index) => <li key={index}>{item}</li>)}</ul></article>
+      {/* 2 · WHAT'S INSIDE */}
+      <section className="chapter" id="inside" style={tabStyle(2)} aria-labelledby="inside-title">
+        <Head n={2} id="inside-title">Everything you need, nothing you don’t.</Head>
+        <table className="scope modules">
+          <thead><tr><th scope="col">No.</th><th scope="col">Module</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            {modules.map(([number, name, what]) => <tr key={number}>
+              <td className="no">{number}</td><th scope="row">{name}</th><td>{what}</td>
+            </tr>)}
+          </tbody>
+        </table>
+      </section>
+
+      {/* 3 · WHO IT'S FOR */}
+      <section className="chapter" id="who" style={tabStyle(3)} aria-labelledby="who-title">
+        <Head n={3} id="who-title">Built for creators who already sell something.</Head>
+        <div className="fit">
+          <div>
+            <h3>For you if</h3>
+            <ul>{forYou.map(item => <li key={item}>{item}</li>)}</ul>
+          </div>
+          <div>
+            <h3>Not for you if</h3>
+            <ul>{notForYou.map((item, i) => <li key={i}>{item}</li>)}</ul>
+          </div>
+        </div>
+        <div className="author">
+          <h3>Who made this kit</h3>
+          <p>I'm Chad Pitton. I've built sales systems for online coaching and education businesses since 2020, and I run the CRM, sales tracking and AI setter for Supple Warriors. This kit is the do-it-yourself version of the Client Engine I build for creators.</p>
+          <a className="link" href="https://demo.salesteamio.com/supple-warriors-sms-agent">Demo: the Supple Warriors AI setter ↗</a>
         </div>
       </section>
 
-      <section className="section ce-includes" id="inside">
-        <SectionHead>Everything you need, <em>nothing you don’t.</em></SectionHead>
-        <div className="ce-grid ce-grid-4">{inside.map(([title, text], index) => <article className="ce-card" key={title}><small className="kit-num">{String(index + 1).padStart(2, '0')}</small><h3>{title}</h3><p>{text}</p></article>)}</div>
-      </section>
-
-      <section className="section ce-process" id="how">
-        <SectionHead>Set up in <em>7 days.</em></SectionHead>
-        <ol className="process" aria-label="Six steps from audit to launch">{steps.map(([day, title]) => <li key={day}><b>{day}</b><div><h3>{title}</h3></div></li>)}</ol>
-      </section>
-
-      <section className="section ce-proof" id="author">
-        <SectionHead>Who made <em>this kit.</em></SectionHead>
-        <p className="ce-intro kit-author">I’m Chad Pitton. I’ve built sales systems for online coaching and education businesses since 2020, including the CRM and AI setter for Supple Warriors. This kit is the same playbook I use for done-for-you clients, written so you can run it yourself.</p>
-        <a className="text-link" href={DEMO_URL} target="_blank" rel="noreferrer">See the AI setter demo ↗</a>
-      </section>
-
-      <section className="section ce-faq" id="faq">
-        <SectionHead>Questions, <em>answered.</em></SectionHead>
-        <div className="ce-faq-list">{faqs.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
-      </section>
-
-      {!KIT_PAYMENT_LINK && <section className="section ce-apply" id="waitlist">
-        <div className="ce-apply-copy">
-          <SectionHead>Get it <em>first.</em></SectionHead>
-          <p className="ce-intro">Join the list and I’ll email you the moment the kit is live.</p>
+      {/* 4 · FAQ */}
+      <section className="chapter" id="faq" style={tabStyle(4)} aria-labelledby="faq-title">
+        <Head n={4} id="faq-title">Questions, answered.</Head>
+        <div className="faq">
+          {faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
         </div>
-        <div className="ce-apply-response" aria-live="polite" aria-atomic="true">{formStatus === 'success' ? <div className="ce-confirmation"><p><b>You’re on the list.</b> I’ll email you when the kit is live.</p></div> : <form onSubmit={submitForm}>
-          <label className="wide">Name<input name="name" required autoComplete="name" /></label>
-          <label className="wide">Email<input name="email" type="email" required autoComplete="email" /></label>
-          <label className="wide">Instagram handle <span>(optional)</span><input name="instagram" placeholder="@yourhandle" autoComplete="off" /></label>
-          <div className="form-honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
-          <button className="button primary" type="submit" disabled={formStatus === 'submitting'}>{formStatus === 'submitting' ? 'Adding you…' : 'Join the launch list'} <span aria-hidden="true"><ArrowIcon dir="up-right" /></span></button>
-          {formStatus === 'error' && <p className="ce-status" role="alert">You weren’t added. Please try again, or email me directly at <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.</p>}
-          {formStatus === 'mailto' && <p className="ce-status" role="status">Opening your email app with this message ready to send. If nothing opened, email me directly at <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.</p>}
-        </form>}</div>
+      </section>
+
+      {!KIT_PAYMENT_LINK && <section className="chapter waitlist" id="waitlist" style={tabStyle(4)} aria-labelledby="waitlist-title">
+        <header className="divider"><h2 id="waitlist-title">Get it first.</h2><p>Join the list and I’ll email you the moment the kit is live.</p></header>
+        <Waitlist />
       </section>}
-
-      <section className="section kit-final">
-        <h2>Your followers are already <em>interested.</em></h2>
-        <BuyButton />
-      </section>
     </main>
-    <footer><a className="brand" href="#top" aria-label="Back to top"><img src="/assets/logo-33.png" srcSet="/assets/logo-33.png 1x, /assets/logo-66.png 2x, /assets/logo-132.png 4x" width="33" height="33" alt="" /><span>SALES TEAM <b>IO</b></span></a><p>CRM · Automation · AI Enablement · Revenue Operations</p><div><a href="https://linkedin.com/in/chadpitton" target="_blank" rel="noreferrer">LinkedIn</a><a href={`mailto:${contactEmail}`}>Email</a><a href="/">Sales Team IO home</a></div><small>© {new Date().getFullYear()} Sales Team.io LLC. All rights reserved.</small></footer>
-  </>
+    <SiteFooter />
+  </Sheet>
 }
 
 createRoot(document.getElementById('root')!).render(<App />)

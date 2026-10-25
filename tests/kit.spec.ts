@@ -4,12 +4,13 @@ import { expect, test } from '@playwright/test'
 const ENDPOINT = 'https://n8n.salesteamio.com/webhook/website-contact'
 const join = (page: import('@playwright/test').Page) => page.locator('#waitlist').getByRole('button', { name: /Join the launch list/ })
 
-test('kit page loads with the offer and eight cards', async ({ page }) => {
+test('kit page loads with the offer and the module table', async ({ page }) => {
   await page.goto('/kit/')
   await expect(page).toHaveTitle('The Creator Funnel Kit | Sales Team IO')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('followers')
   await expect(page.getByText('$27').first()).toBeVisible()
-  await expect(page.locator('#inside .ce-card')).toHaveCount(8)
+  await expect(page.locator('#inside tbody tr')).toHaveCount(9)
+  await expect(page.getByText('Yes. Email me within 14 days and I’ll refund you, no questions.', { exact: true })).toHaveCount(1)
 })
 
 test('kit page has no automatically detectable accessibility violations', async ({ page }) => {
@@ -19,7 +20,7 @@ test('kit page has no automatically detectable accessibility violations', async 
 
 test('without a payment link the buy button goes to the waitlist form', async ({ page }) => {
   await page.goto('/kit/')
-  await expect(page.locator('.hero .button.primary')).toHaveAttribute('href', /#waitlist$/)
+  await expect(page.locator('#top .btn')).toHaveAttribute('href', /#waitlist$/)
   await expect(page.locator('#waitlist form')).toHaveCount(1)
 })
 

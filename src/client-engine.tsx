@@ -1,243 +1,311 @@
-import { FormEvent, useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import './styles.css'
+import './site.css'
 import './client-engine.css'
-import { ArrowIcon } from './arrow'
-import { contactEmail, DEFAULT_FORM_ENDPOINT, sendContact } from './contact'
+import { FormMessage, Honeypot, normalizeHandle, useFormSubmit } from './forms'
+import { Sheet, SiteFooter, SiteHeader, tabStyle, useScrollSpy, type Tab } from './layout'
 
-const DEMO_URL = 'https://demo.salesteamio.com/supple-warriors-sms-agent'
+// Chad updates this by hand as founding spots are taken (OFFER-V2 §5).
+const FOUNDING_SPOTS_LEFT = 10
 
-const flowStages = [
-  { label: '01 FOLLOWER', title: 'Sees your content', detail: 'Reel · story · bio link' },
-  { label: '02 PAGE', title: 'Opts in', detail: 'Lead magnet · quiz · application' },
-  { label: '03 FOLLOW-UP', title: 'Emails + AI text', detail: 'Under 60 seconds' },
-  { label: '04 SALES', title: 'Booked call', detail: 'On your calendar' },
-]
+const SW_DEMO = 'https://demo.salesteamio.com/supple-warriors-sms-agent'
 
-const leaks = [
-  ['No email capture.', 'Followers tap your link, look around, and leave. You never get the chance to follow up.'],
-  ['“DM me” with nobody behind it.', 'Interested people message you and the replies go out hours or days later, after they’ve moved on.'],
-  ['No idea what’s working.', 'You can’t tell which posts, hooks or offers turn into buyers, so you can’t do more of them.'],
-]
-
-const includes = [
-  ['Pages that convert.', 'Opt-in, quiz or application funnel built around your offer, with 10 variations using 10 different hooks so you can see which one wins.'],
-  ['Email sequences.', 'A welcome and nurture sequence written in your voice, connected to the email tool you already use.'],
-  ['Ad scripts and setup.', '10 ad scripts and creative briefs plus a step-by-step guide to launching your first Meta campaign.'],
-  ['AI SMS setter.', 'Texts every new lead within a minute, answers questions, qualifies them and books the call. Hands off to you when a human is needed.'],
-]
-
-const packages = [
-  { name: 'Lead Capture', price: '$997', blurb: 'Start collecting emails from your audience.', featured: false, items: ['Landing / opt-in page', 'Lead magnet copy', '5-email welcome sequence', 'Connected to your email tool', 'Live in about 5 days'] },
-  { name: 'Client Engine', price: '$2,500', blurb: 'The full system from follower to booked call.', featured: true, items: ['Multi-step funnel (opt-in → video or quiz → application → booking)', '10 page variations with 10 different hooks', '7-email nurture sequence', 'CRM and calendar wiring', 'Live in about 7 days'] },
-  { name: 'Engine + Growth', price: '$4,500', blurb: 'Client Engine plus ads and the AI setter.', featured: false, items: ['Everything in Client Engine', 'Ads Launch Pack: 10 scripts, briefs and setup guide', 'AI SMS setter that qualifies and books leads', '30 days of tuning after launch'] },
-]
-
-const proof: { title: string; text: string; stat?: [string, string]; link?: [string, string] }[] = [
-  { title: 'Supple Warriors: sales systems.', text: 'I run the CRM, Stripe-verified sales attribution and the live sales leaderboard for Supple Warriors, a mobility coaching business. The leaderboard tracks over $235,000 in verified sales.', stat: ['$235k+', 'verified sales tracked'] },
-  { title: 'Supple Warriors: AI SMS setter.', text: 'An AI setter built to re-engage 654 past leads, qualify them and book calls. Click through 14 real conversations.', link: [DEMO_URL, 'Open the demo'] },
-  { title: 'eCom Babes: operations since 2020.', text: 'CRM, campaigns, webinars, payments and student onboarding for an online education brand, run day to day since 2020.' },
-  { title: 'Rehab clinic funnel.', text: 'A patient funnel for a physical therapy practice: pain quiz, tailored plan, booking.', link: ['https://demo.salesteamio.com/rehab/', 'Open the funnel'] },
-  { title: 'Med spa AI receptionist.', text: 'An AI texting assistant that rebooks clients, handles pricing questions and knows when to hand off to staff.', link: ['https://demo.salesteamio.com/med-spa-sms-agent', 'Open the demo'] },
-]
-
-const steps = [
-  ['DAY 1', 'Kickoff and intake.', 'You send your logo, colors, images and a short brief about your offer.'],
-  ['DAY 2', 'Competitor teardown.', 'I study the funnels of the top players in your niche and map what to borrow and what to beat.'],
-  ['DAYS 3–5', 'Build.', 'Pages, hooks, emails, ad scripts and automations, built and wired up.'],
-  ['DAY 6', 'Test.', 'Every form, email, text and booking tested end to end on mobile and desktop.'],
-  ['DAY 7', 'Launch and handoff.', 'We go live together and you get a recorded walkthrough of the whole system.'],
-]
-
-const faqs = [
-  ['Do I need to run paid ads?', 'No. The system works with your organic Instagram traffic. Ads are an optional add-on if you want to scale.'],
-  ['What platform do you build on?', 'If you already use Kajabi, ClickFunnels, GoHighLevel or similar, I build inside it. If not, I build fast custom pages on your own domain and connect them to the tools you use.'],
-  ['Do I own everything?', 'Yes. Your domain, your accounts, your leads. If we stop working together, you keep the whole system.'],
-  ['Can you guarantee results?', 'No one honestly can. I guarantee the system works as specified and that you’ll see exactly where leads come from and where they drop off.'],
-  ['What if I don’t have an offer yet?', 'Then this isn’t the right first step. Client Engine is for creators who already sell coaching, a program or a product.'],
-  ['Why so much cheaper than an agency?', 'I use AI to do in hours what used to take a team weeks, and founding clients get a lower rate in exchange for a review.'],
+const tabs: Tab[] = [
+  { href: '#top', label: 'Overview' },
+  { href: '#loop', label: 'The loop' },
+  { href: '#packages', label: 'Packages' },
+  { href: '#proof', label: 'Proof' },
+  { href: '#guarantee', label: 'Guarantee' },
+  { href: '#faq', label: 'FAQ' },
 ]
 
 const followerRanges = ['Under 20k', '20k–50k', '50k–100k', '100k–400k', '400k+']
-const packageOptions = ['Not sure yet', 'Lead Capture ($997)', 'Client Engine ($2,500)', 'Engine + Growth ($4,500)']
+const problems = [
+  'Not enough leads from my content',
+  'DMs pile up and go cold',
+  'Leads don’t book calls',
+  'I can’t tell what’s working',
+  'Something else',
+]
 
-function FlowVisual() {
-  return <div className="system-visual" role="img" aria-label="Your content turns a follower into a lead on your page, who then gets emails and an AI text within 60 seconds and ends up as a booked call on your calendar">
-    <div className="visual-glow"></div>
-    <div className="visual-frame">
-      <div className="visual-header"><span><i></i> FOLLOWER TO CALL</span><small>4 steps</small></div>
-      <ol className="system-flow">
-        {flowStages.map((stage, index) => <li key={stage.title}>
-          <div className="stage-copy"><small>{stage.label}</small><b>{stage.title}</b><span>{stage.detail}</span></div>
-          {index < flowStages.length - 1 && <span className="flow-link" aria-hidden="true"><i></i></span>}
-        </li>)}
-      </ol>
-    </div>
-  </div>
-}
+const loop = [
+  ['Catch', 'A follower comments a keyword or taps your bio link. A page and an automatic DM turn that interest into a name and email.', 'Opt-in page, lead magnet, comment-keyword DM on the official Meta API'],
+  ['Answer', 'Within 60 seconds they get a DM and an email with your booking link, and a text if they asked for one.', 'Instant replies, a short nurture sequence, a new-lead alert on your phone'],
+  ['Track', 'Every lead is tagged with the post or hook that brought them in.', 'Tracking per post, a weekly dashboard of leads, calls and sources'],
+]
 
-function SectionHead({ children }: { children: React.ReactNode }) {
-  return <div className="ce-head"><h2>{children}</h2></div>
-}
+const days = [
+  'Free teardown',
+  '20-minute call',
+  'Proposal and deposit',
+  'Intake: your logo, colors, offer, access',
+  'Build: days 1–8',
+  'Test everything end to end: day 9',
+  'Launch and recorded walkthrough: day 10',
+]
 
-type FormStatus = 'idle' | 'submitting' | 'success' | 'error' | 'mailto'
+const faqs: [string, string | React.ReactNode][] = [
+  ['Do I need to run paid ads?', 'No. It works with organic content. Ads are an optional add-on.'],
+  ['What platform do you build on?', 'Inside Kajabi, ClickFunnels, GoHighLevel or similar if you already use it. Otherwise fast custom pages on your own domain.'],
+  ['Do I own everything?', 'Yes. Your domain, accounts, pages and leads. If we stop working together you keep it all.'],
+  ['Is the Instagram DM automation safe for my account?', 'It uses Meta’s official API through ManyChat, a Meta business partner. No password sharing, no cold DMs, no bots logging into your account.'],
+  ['Who does the work? Do you use AI?', 'I do, personally, with AI tools that make me faster. No hand-offs to junior staff.'],
+  ['What if you miss the 10 days?', 'You get back everything you paid and keep the work. Days spent waiting on your assets don’t count.'],
+  ['Can you guarantee results?', 'No one honestly can. See the guarantee for what I do promise.'],
+  ['What if I don’t have an offer yet?', <>Then this isn’t the right first step. Start with the <a href="/kit/">$27 kit</a>.</>],
+  ['Can I cancel?', 'Before work starts, full deposit refund. Engine Care is month-to-month.'],
+]
 
-function App() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [formStatus, setFormStatus] = useState<FormStatus>('idle')
-  const submitting = useRef(false)
-  const menuButton = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    if (!menuOpen) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      setMenuOpen(false)
-      menuButton.current?.focus()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [menuOpen])
-
-  function closeMenu() { setMenuOpen(false) }
-  async function submitForm(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = event.currentTarget
-    if (!form.checkValidity()) { form.reportValidity(); return }
-    if (submitting.current) return
-    const data = new FormData(form)
-    if (data.get('website')) { setFormStatus('success'); return }
-    const handle = `@${String(data.get('instagram')).trim().replace(/^@+/, '')}`
-    const bioLink = String(data.get('bio')).trim() || 'none'
+function TeardownForm() {
+  const { status, submit } = useFormSubmit(data => {
+    const handle = normalizeHandle(data.get('instagram'))
+    const bio = String(data.get('biolink') ?? '').trim()
+    const problem = String(data.get('problem') ?? '').trim()
     const message = [
-      '[Client Engine application]',
+      '[Teardown request]',
       `Instagram: ${handle}`,
       `Followers: ${data.get('followers')}`,
-      `Sells: ${data.get('offer')}`,
-      `Bio link: ${bioLink}`,
-      `Package: ${data.get('package')}`,
+      `Sells: ${String(data.get('offer') ?? '').trim()}`,
+      `Bio link: ${bio || 'none'}`,
+      `Problem: ${problem || 'not given'}`,
+      'Consent: yes',
     ].join('\n')
-    const endpoint = import.meta.env.VITE_FORM_ENDPOINT?.trim() || DEFAULT_FORM_ENDPOINT
-    if (!endpoint) {
-      setFormStatus('mailto')
-      const subject = encodeURIComponent(`Client Engine application — ${data.get('name')}`)
-      const body = encodeURIComponent(`Name: ${data.get('name')}\nEmail: ${data.get('email')}\n\n${message}`)
-      window.location.href = `mailto:${contactEmail}?subject=${subject}&body=${body}`
-      return
+    return {
+      company: handle,
+      message,
+      subject: `Teardown request — ${data.get('name')}`,
+      body: `Name: ${data.get('name')}\nEmail: ${data.get('email')}\n\n${message}`,
     }
-    submitting.current = true
-    setFormStatus('submitting')
-    try {
-      await sendContact({
-        name: data.get('name'),
-        email: data.get('email'),
-        company: handle,
-        message,
-        website: data.get('website'),
-      }, endpoint)
-      setFormStatus('success')
-    } catch {
-      setFormStatus('error')
-    } finally {
-      submitting.current = false
-    }
-  }
+  }, () => window.location.assign('/client-engine/thanks/'))
+  const busy = status === 'submitting' || status === 'success'
+
+  return <form className="quick teardown" id="teardown" aria-labelledby="teardown-title" onSubmit={submit}>
+    <h2 id="teardown-title">Get a free Lead Leak Teardown</h2>
+    <div className="grid">
+      <div className="fld"><label htmlFor="t-ig">Instagram handle</label><input id="t-ig" name="instagram" placeholder="@yourhandle" autoComplete="off" autoCapitalize="none" required /></div>
+      <div className="fld"><label htmlFor="t-fol">Followers</label>
+        <select id="t-fol" name="followers" defaultValue="" required>
+          <option value="" disabled>Choose a range</option>
+          {followerRanges.map(r => <option key={r}>{r}</option>)}
+        </select>
+      </div>
+      <div className="fld wide"><label htmlFor="t-offer">What do you sell?</label><input id="t-offer" name="offer" placeholder="Coaching, a program, a course…" required /></div>
+      <div className="fld wide"><label htmlFor="t-bio">Link in your bio now <span>optional</span></label><input id="t-bio" name="biolink" type="url" inputMode="url" placeholder="https://" autoComplete="off" /></div>
+      <div className="fld wide"><label htmlFor="t-prob">Biggest problem right now <span>optional</span></label>
+        <select id="t-prob" name="problem" defaultValue="">
+          <option value="">Choose one</option>
+          {problems.map(p => <option key={p}>{p}</option>)}
+        </select>
+      </div>
+      <div className="fld"><label htmlFor="t-name">Your name</label><input id="t-name" name="name" autoComplete="name" required /></div>
+      <div className="fld"><label htmlFor="t-email">Email</label><input id="t-email" name="email" type="email" autoComplete="email" required /></div>
+      <div className="check wide"><input id="t-consent" name="consent" type="checkbox" required /><label htmlFor="t-consent">Email me my teardown and occasional follow-ups. Unsubscribe any time. <a href="/privacy/">Privacy</a></label></div>
+    </div>
+    <Honeypot />
+    <div className="quick-actions">
+      <button className="btn" type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send me my teardown'}</button>
+      <p className="fine">A 3–5 minute recorded video of your page with the 3 biggest fixes. Free, within one business day. <a href="/privacy/">Privacy</a></p>
+    </div>
+    <FormMessage status={status} />
+  </form>
+}
+
+function Head({ n, id, children }: { n: number; id: string; children: React.ReactNode }) {
+  return <header className="divider"><h2 id={id}><span className="num">{n}</span> {children}</h2></header>
+}
+
+function Packages() {
+  return <table className="scope packages">
+    <caption className="sr">Packages, add-ons and Engine Care</caption>
+    <thead><tr><th scope="col">Package</th><th scope="col">What you get</th><th scope="col">Founding price</th></tr></thead>
+    <tbody>
+      <tr>
+        <th scope="row"><span className="clause">3.1</span>Lead Capture</th>
+        <td>
+          <ul className="items">
+            <li>Opt-in page on your domain or platform, with your lead magnet written for you</li>
+            <li>5-email welcome sequence in your voice, connected to your email tool</li>
+            <li>Instant new-lead alert to your phone</li>
+            <li>Tracking link per post, so you can see what brings people in</li>
+          </ul>
+          <a className="link" href="#teardown">Start with a free teardown</a>
+        </td>
+        <td className="price"><b>$997</b><s aria-label="list price $1,500">$1,500</s></td>
+      </tr>
+      <tr>
+        <th scope="row"><span className="clause">3.2</span>Client Engine <span className="rec">Recommended</span></th>
+        <td>
+          <p className="plus">Everything in Lead Capture, plus the full 60-Second Lead Loop:</p>
+          <ul className="items">
+            <li>Multi-step funnel: opt-in → short video or quiz → application → booking</li>
+            <li>Instagram comment-keyword DM automation on the official Meta API through your ManyChat account</li>
+            <li>Instant DM and email reply with your booking link</li>
+            <li>10 page variations with 10 different hooks</li>
+            <li>7-email nurture sequence</li>
+            <li>CRM and calendar wiring with lead source tracking</li>
+            <li>A simple weekly dashboard: leads, calls booked, and where they came from</li>
+          </ul>
+          <a className="link" href="#teardown">Start with a free teardown</a>
+        </td>
+        <td className="price"><b>$2,500</b><s aria-label="list price $4,000">$4,000</s></td>
+      </tr>
+      <tr>
+        <th scope="row"><span className="clause">3.3</span>AI SMS setter</th>
+        <td>Texts new leads who opted in, qualifies them, books calls and hands off to you. Carrier approval takes 1–3 weeks and falls outside the 10-day guarantee.</td>
+        <td className="price"><b>+$1,500</b></td>
+      </tr>
+      <tr>
+        <th scope="row"><span className="clause">3.4</span>Ads Launch Pack</th>
+        <td>10 ad scripts and creative briefs, a Meta campaign setup guide and first-campaign structure. Ad spend is paid by you.</td>
+        <td className="price"><b>+$1,000</b></td>
+      </tr>
+      <tr>
+        <th scope="row"><span className="clause">3.5</span>Engine Care</th>
+        <td>$750/month after launch, month-to-month: 5 new hooks or variations, a monthly numbers review, monitoring and fixes. Optional.</td>
+        <td className="price"><b>$750</b><span>per month</span></td>
+      </tr>
+    </tbody>
+  </table>
+}
+
+function App() {
+  useScrollSpy('top')
+  const [barVisible, setBarVisible] = useState(true)
+
+  // The sticky mobile bar steps aside while the teardown form is on screen.
+  useEffect(() => {
+    const target = document.getElementById('teardown')
+    if (!target) return
+    const io = new IntersectionObserver(([entry]) => setBarVisible(!entry.isIntersecting), { rootMargin: '-35% 0px -35% 0px' })
+    io.observe(target)
+    return () => io.disconnect()
+  }, [])
 
   return <>
-    <a className="skip-link" href="#main">Skip to content</a>
-    <header className="site-header">
-      <a className="brand" href="/" aria-label="Sales Team IO home"><img src="/assets/logo-33.png" srcSet="/assets/logo-33.png 1x, /assets/logo-66.png 2x, /assets/logo-132.png 4x" width="33" height="33" alt="" /><span>SALES TEAM <b>IO</b></span></a>
-      <button ref={menuButton} className="menu-button" aria-label="Toggle navigation" aria-controls="primary-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><i></i><i></i></button>
-      <nav id="primary-navigation" className={menuOpen ? 'open' : ''} aria-label="Primary navigation">
-        <a href="#packages" onClick={closeMenu}>Packages</a><a href="#proof" onClick={closeMenu}>Proof</a><a href="#process" onClick={closeMenu}>Process</a><a href="#faq" onClick={closeMenu}>FAQ</a>
-        <a className="nav-cta" href="#apply" onClick={closeMenu}>Apply now <span><ArrowIcon dir="up-right" /></span></a>
-      </nav>
-    </header>
-    <main id="main">
-      <section className="hero" id="top">
-        <div className="hero-copy">
-          <h1>Turn your followers into <em>booked calls.</em></h1>
-          <p className="hero-text">I build the page, the emails, the ad scripts, and an AI assistant that texts every new lead in under a minute. Live in about 7 days, for a fraction of what an agency charges.</p>
-          <div className="actions"><a className="button primary" href="#apply">Apply for a founding spot <span><ArrowIcon dir="up-right" /></span></a><a className="button secondary" href={DEMO_URL} target="_blank" rel="noreferrer">See the AI setter demo <span><ArrowIcon dir="up-right" /></span></a></div>
-          <p className="microcopy"><span className="dot"></span> Built for coaches and creators. Founding rates for the first 10 clients.</p>
-        </div>
-        <FlowVisual />
-      </section>
+    <Sheet>
+      <SiteHeader tabs={tabs} cta={{ href: '#teardown', label: 'Get a free teardown' }} other={{ href: '/', label: 'Sales teams' }} tagline="Lead systems for coaches and creators" />
+      <main>
+        {/* 1 · OVERVIEW */}
+        <section className="cover" id="top" style={tabStyle(1)} aria-labelledby="cover-title">
+          <div className="cover-main">
+            <h1 id="cover-title">Every interested follower caught, answered in under a minute, and offered a call.</h1>
+            <p className="lede">I'm Chad Pitton. I build the 60-Second Lead Loop for coaches and creators: the page, the DMs, the emails and the tracking that turn your content's attention into booked calls. Live in 10 business days, guaranteed.</p>
+            <TeardownForm />
+          </div>
 
-      <section className="section ce-leak" id="leak">
-        <SectionHead>Your audience is there. <em>The system isn’t.</em></SectionHead>
-        <p className="ce-intro">Most creators with 50k–400k followers send people to a link-in-bio and hope. Three things usually go wrong:</p>
-        <div className="ce-grid ce-grid-3">{leaks.map(([title, text]) => <article className="ce-card" key={title}><h3>{title}</h3><p>{text}</p></article>)}</div>
-      </section>
+          <aside className="proof" aria-labelledby="proof-title">
+            <h2 id="proof-title">What happens after someone taps your bio link</h2>
+            <div className="measure">
+              <dl className="pair"><div><dt>Before</dt><dd>Linktree or “DM me”</dd></div><div className="after"><dt>After</dt><dd>Opt-in page + keyword DM</dd></div></dl>
+            </div>
+            <div className="measure">
+              <dl className="pair"><div><dt>Before</dt><dd>Replies hours later</dd></div><div className="after"><dt>After</dt><dd>Reply in under 60 seconds</dd></div></dl>
+            </div>
+            <div className="measure">
+              <dl className="pair"><div><dt>Before</dt><dd>No idea which posts sell</dd></div><div className="after"><dt>After</dt><dd>Every lead tagged to its post</dd></div></dl>
+            </div>
+            <p className="why">Taking 3 builds per month · {FOUNDING_SPOTS_LEFT} of 10 founding spots left</p>
+          </aside>
 
-      <section className="section ce-includes" id="what-you-get">
-        <SectionHead>Everything between a follow and <em>a sale.</em></SectionHead>
-        <div className="ce-grid ce-grid-4">{includes.map(([title, text]) => <article className="ce-card" key={title}><h3>{title}</h3><p>{text}</p></article>)}</div>
-      </section>
+          <p className="clients"><span>Current work:</span> I run the sales systems for <strong>Supple Warriors</strong>, a mobility coaching business, and have run operations for <strong>eCom Babes</strong> since 2020.</p>
+        </section>
 
-      <section className="section ce-packages" id="packages">
-        <SectionHead>Fixed scope. <em>Founding prices.</em></SectionHead>
-        <p className="ce-intro">Founding rates apply to the first 10 clients, in exchange for an honest review and permission to share results. Prices go up after that.</p>
-        <div className="ce-grid ce-grid-3 ce-pricing">{packages.map(pkg => <article className={pkg.featured ? 'ce-card ce-package featured' : 'ce-card ce-package'} key={pkg.name}>
-          {pkg.featured && <span className="ce-badge">Most popular</span>}
-          <h3>{pkg.name}</h3>
-          <p className="ce-price">{pkg.price}</p>
-          <p className="ce-blurb">{pkg.blurb}</p>
-          <ul>{pkg.items.map(item => <li key={item}>{item}</li>)}</ul>
-          <a className={pkg.featured ? 'button primary' : 'button secondary'} href="#apply">Apply for this package</a>
-        </article>)}</div>
-        <p className="ce-addons"><b>Add-ons:</b> Ads Launch Pack +$1,000 · AI SMS setter +$1,500 · <b>Ongoing:</b> new hooks, tuning and reporting from $1,000/month.</p>
-        <p className="ce-small">50% to start, 50% at launch. Two rounds of revisions included.</p>
-        <p className="ce-addons">Not ready for done-for-you? <a href="/kit/">Start with the $27 Creator Funnel Kit →</a></p>
-      </section>
+        {/* 2 · THE LOOP */}
+        <section className="chapter" id="loop" style={tabStyle(2)} aria-labelledby="loop-title">
+          <Head n={2} id="loop-title">The 60-Second Lead Loop</Head>
+          <table className="scope">
+            <thead><tr><th scope="col">Step</th><th scope="col">What happens</th><th scope="col">What you get</th></tr></thead>
+            <tbody>
+              {loop.map(([step, what, get], i) => <tr key={step}>
+                <th scope="row"><span className="clause">{i + 1}</span>{step}</th><td>{what}</td><td>{get}</td>
+              </tr>)}
+            </tbody>
+          </table>
+        </section>
 
-      <section className="section ce-proof" id="proof">
-        <SectionHead>Built on systems that <em>already sell.</em></SectionHead>
-        <p className="ce-intro">I’m Chad Pitton. I’ve spent six years building the sales systems behind online coaching and education businesses. Here’s real work you can look at today.</p>
-        <div className="ce-grid ce-grid-proof">{proof.map(item => <article className="ce-card" key={item.title}>
-          <h3>{item.title}</h3>
-          <p>{item.text}</p>
-          {item.stat && <p className="ce-stat"><b>{item.stat[0]}</b><span>{item.stat[1]}</span></p>}
-          {item.link && <a className="text-link" href={item.link[0]} target="_blank" rel="noreferrer">{item.link[1]} <span><ArrowIcon dir="up-right" /></span></a>}
-        </article>)}</div>
-      </section>
+        {/* 3 · PACKAGES */}
+        <section className="chapter" id="packages" style={tabStyle(3)} aria-labelledby="packages-title">
+          <Head n={3} id="packages-title">Packages</Head>
+          <Packages />
+          <div className="terms">
+            <p>You pay your own tools directly (email platform, ManyChat about $15–25/mo, SMS fees if you add the setter). No markups.</p>
+            <p>50% to start, 50% at launch. Two revision rounds. Founding prices are for the first 10 clients, in exchange for an honest review and permission to share results.</p>
+            <p>Not ready for done-for-you? <a className="link" href="/kit/">Start with the $27 Creator Funnel Kit</a>.</p>
+          </div>
+        </section>
 
-      <section className="section ce-process" id="process">
-        <SectionHead>Live in about <em>7 days.</em></SectionHead>
-        <ol className="process" aria-label="Five steps from kickoff to launch">{steps.map(([day, title, text]) => <li key={day}><b>{day}</b><div><h3>{title}</h3><p>{text}</p></div></li>)}</ol>
-      </section>
+        {/* 4 · PROOF */}
+        <section className="chapter" id="proof" style={tabStyle(4)} aria-labelledby="work-title">
+          <Head n={4} id="work-title">Work you can check</Head>
+          <ol className="evidence">
+            <li>
+              <span className="clause">4.1</span>
+              <div>
+                <h3>Supple Warriors sales systems</h3>
+                <p>I run the CRM, Stripe-verified sales attribution and live sales leaderboard for Supple Warriors, a mobility coaching business.</p>
+                <p className="stat">$235k+ verified sales tracked (Oct 2026)</p>
+                <p className="note">Their funnel was built by another agency. I run the systems behind it.</p>
+              </div>
+            </li>
+            <li>
+              <span className="clause">4.2</span>
+              <div>
+                <h3>Supple Warriors AI SMS setter</h3>
+                <p>I built Supple Warriors’ AI SMS setter. Conversations written by the setter from its production instructions, with fictional leads.</p>
+                <a className="link" href={SW_DEMO}>Demo: 14 sample conversations ↗</a>
+              </div>
+            </li>
+            <li>
+              <span className="clause">4.3</span>
+              <div>
+                <h3>eCom Babes</h3>
+                <p>I’ve run CRM, campaigns, webinars, payments and student onboarding since 2020.</p>
+              </div>
+            </li>
+            <li>
+              <span className="clause">4.4</span>
+              <div>
+                <a className="link" href="https://demo.salesteamio.com/rehab/">Demo build: rehab clinic funnel</a>
+              </div>
+            </li>
+            <li>
+              <span className="clause">4.5</span>
+              <div>
+                <a className="link" href="https://demo.salesteamio.com/med-spa-sms-agent">Demo build: med spa AI receptionist</a>
+              </div>
+            </li>
+          </ol>
+          <p className="review">Your review could go here. Founding clients get a lower price in exchange for an honest one.</p>
+        </section>
 
-      <section className="section ce-faq" id="faq">
-        <SectionHead>Questions, <em>answered.</em></SectionHead>
-        <div className="ce-faq-list">{faqs.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
-      </section>
+        {/* 5 · GUARANTEE */}
+        <section className="chapter" id="guarantee" style={tabStyle(5)} aria-labelledby="guarantee-title">
+          <Head n={5} id="guarantee-title">The guarantee</Head>
+          <div className="promises">
+            <div><h3>Live in 10 business days, or your money back.</h3><p>The clock starts when we have your intake form and assets. Days spent waiting on you, or on carrier approval for SMS, don't count. If we miss it, you get back everything you paid and keep everything built so far.</p></div>
+            <div><h3>30 days of free fixes after launch.</h3><p>If anything we built breaks or doesn't work as described, we fix it free.</p></div>
+          </div>
+          <p className="plain">What I don't guarantee: leads, sales or revenue. Those depend on your offer, content and traffic. I guarantee the system works as described and that you can see exactly where leads come from.</p>
 
-      <section className="section ce-apply" id="apply">
-        <div className="ce-apply-copy">
-          <SectionHead>Claim a <em>founding spot.</em></SectionHead>
-          <p className="ce-intro">Tell me about your audience and offer. I’ll review your page and reply within one business day with a call time.</p>
-        </div>
-        <div className="ce-apply-response" aria-live="polite" aria-atomic="true">{formStatus === 'success' ? <div className="ce-confirmation"><p><b>Application received.</b> I’ll review your page and get back to you within one business day.</p></div> : <form onSubmit={submitForm}>
-          <label>Name<input name="name" required autoComplete="name" /></label>
-          <label>Email<input name="email" type="email" required autoComplete="email" /></label>
-          <label>Instagram handle<input name="instagram" required placeholder="@yourhandle" autoComplete="off" /></label>
-          <label>Followers<select name="followers" required defaultValue="">
-            <option value="" disabled>Select a range</option>
-            {followerRanges.map(range => <option key={range} value={range}>{range}</option>)}
-          </select></label>
-          <label className="wide">What do you sell?<textarea name="offer" required rows={3} placeholder="Coaching, a program, a course, a product…"></textarea></label>
-          <label className="wide">Link in your bio right now <span>(optional)</span><input name="bio" type="url" placeholder="https://" autoComplete="off" /></label>
-          <label className="wide">Package interest<select name="package" defaultValue="Not sure yet">
-            {packageOptions.map(option => <option key={option} value={option}>{option}</option>)}
-          </select></label>
-          <div className="form-honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
-          <button className="button primary" type="submit" disabled={formStatus === 'submitting'}>{formStatus === 'submitting' ? 'Sending your application…' : 'Apply for a founding spot'} <span aria-hidden="true"><ArrowIcon dir="up-right" /></span></button>
-          {formStatus === 'error' && <p className="ce-status" role="alert">Your application wasn’t sent. Please try again, or email me directly at <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.</p>}
-          {formStatus === 'mailto' && <p className="ce-status" role="status">Opening your email app with this message ready to send. If nothing opened, email me directly at <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.</p>}
-        </form>}</div>
-      </section>
-    </main>
-    <footer><a className="brand" href="#top" aria-label="Back to top"><img src="/assets/logo-33.png" srcSet="/assets/logo-33.png 1x, /assets/logo-66.png 2x, /assets/logo-132.png 4x" width="33" height="33" alt="" /><span>SALES TEAM <b>IO</b></span></a><p>CRM · Automation · AI Enablement · Revenue Operations</p><div><a href="https://linkedin.com/in/chadpitton" target="_blank" rel="noreferrer">LinkedIn</a><a href={`mailto:${contactEmail}`}>Email</a><a href="/">Sales Team IO home</a></div><small>© {new Date().getFullYear()} Sales Team.io LLC. All rights reserved.</small></footer>
+          <div className="process">
+            <h3>How the 10 days go</h3>
+            <ol className="steps">
+              {days.map((d, i) => <li key={d}><span className="clause">{i + 1}</span><div><h4>{d}</h4></div></li>)}
+            </ol>
+          </div>
+        </section>
+
+        {/* 6 · FAQ */}
+        <section className="chapter" id="faq" style={tabStyle(6)} aria-labelledby="faq-title">
+          <Head n={6} id="faq-title">Questions</Head>
+          <div className="faq">
+            {faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
+    </Sheet>
+    <nav className="sticky-bar" aria-label="Teardown" hidden={!barVisible}><a className="sticky-cta btn" href="#teardown">Get a free teardown</a></nav>
   </>
 }
 

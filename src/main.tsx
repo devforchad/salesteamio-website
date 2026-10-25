@@ -1,7 +1,9 @@
-import { CSSProperties, FormEvent, useEffect, useRef, useState } from 'react'
+import { CSSProperties, FormEvent, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import './site.css'
 import './home.css'
 import { contactEmail, DEFAULT_FORM_ENDPOINT, sendContact } from './contact'
+import { Sheet, SiteFooter, SiteHeader, tabStyle, useScrollSpy, type Tab } from './layout'
 
 type FormStatus = 'idle' | 'submitting' | 'success' | 'error' | 'mailto'
 
@@ -72,7 +74,7 @@ function QuickForm() {
     <div className="form-honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
     <div className="quick-actions">
       <button className="btn" type="submit" disabled={sending}>{sending ? 'Sending…' : 'Send to Chad'}</button>
-      <p className="fine">Goes straight to my inbox. I reply within one business day.</p>
+      <p className="fine">Goes straight to my inbox. I reply within one business day. <a href="/privacy/">Privacy</a></p>
     </div>
     <FormMessage status={status} />
   </form>
@@ -93,54 +95,23 @@ function ContactForm() {
   </form>
 }
 
-const tab = (n: number) => ({ '--tab': `var(--t${n})` }) as CSSProperties
+const tab = (n: number) => tabStyle(n)
+
+const tabs: Tab[] = [
+  { href: '#overview', label: 'Overview' },
+  { href: '#services', label: 'Services' },
+  { href: '#work', label: 'Work' },
+  { href: '#method', label: 'Method' },
+  { href: '#about', label: 'About' },
+  { href: '#contact', label: 'Contact', ink: true },
+]
 
 function App() {
-  // Scroll-spy for the divider tabs: the section in view pulls its tab out.
-  useEffect(() => {
-    const tabs = [...document.querySelectorAll<HTMLAnchorElement>('.tabs a')]
-    const byId = new Map(tabs.map(a => [a.getAttribute('href')!.slice(1), a]))
-    const setActive = (id: string) => tabs.forEach(a => {
-      const on = a === byId.get(id)
-      a.classList.toggle('is-active', on)
-      if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current')
-    })
-    const io = new IntersectionObserver(entries => {
-      const hit = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-      if (hit) setActive(hit.target.id)
-    }, { rootMargin: '-35% 0px -55% 0px', threshold: [0, .25, .5, 1] })
-    document.querySelectorAll('main > section').forEach(s => io.observe(s))
-    setActive('overview')
-    return () => io.disconnect()
-  }, [])
+  useScrollSpy('overview')
 
   return <>
-    <a className="skip" href="#overview">Skip to content</a>
-
-    <div className="desk">
-      <div className="sheet">
-
-        <header className="masthead">
-          <a className="brand" href="#overview" aria-label="Sales Team IO, back to top">
-            <svg className="mark" viewBox="0 0 512 512" aria-hidden="true"><g transform="translate(256 256)"><g stroke="currentColor" strokeWidth="20" strokeLinecap="round" fill="none"><path d="M-52 -52 L-140 -140" /><path d="M52 -52 L140 -140" /><path d="M-52 52 L-140 140" /><path d="M52 52 L140 140" /></g><g fill="currentColor"><circle cx="-140" cy="-140" r="37.6" /><circle cx="140" cy="-140" r="37.6" /><circle cx="-140" cy="140" r="37.6" /><circle cx="140" cy="140" r="37.6" /></g><path fill="currentColor" d="M-58 -58 Q0 -24.6 58 -58 Q24.6 0 58 58 Q0 24.6 -58 58 Q-24.6 0 -58 -58 Z" /><g fill="#2f9be0"><circle cx="0" cy="-140" r="35" /><circle cx="0" cy="140" r="35" /><circle cx="-140" cy="0" r="35" /><circle cx="140" cy="0" r="35" /></g></g></svg>
-            <span>Sales Team IO</span>
-          </a>
-          <p className="masthead-meta">CRM, lead routing and sales automation <span>· Chad Pitton</span></p>
-          <nav className="masthead-links" id="primary-navigation" aria-label="Utility">
-            <a href="/client-engine/">For creators</a>
-            <a className="btn btn-small" href="#contact">Start a project</a>
-          </nav>
-        </header>
-
-        {/* Divider tabs: the binder's own navigation. Sticky; the active tab pulls out. */}
-        <nav className="tabs" aria-label="Sections">
-          <a href="#overview" style={tab(1)}><b>1</b><span>Overview</span></a>
-          <a href="#services" style={tab(2)}><b>2</b><span>Services</span></a>
-          <a href="#work" style={tab(3)}><b>3</b><span>Work</span></a>
-          <a href="#method" style={tab(4)}><b>4</b><span>Method</span></a>
-          <a href="#about" style={tab(5)}><b>5</b><span>About</span></a>
-          <a href="#contact" style={tab(6)} className="tab-ink"><b>6</b><span>Contact</span></a>
-        </nav>
+    <Sheet>
+      <SiteHeader tabs={tabs} cta={{ href: '#contact', label: 'Start a project' }} other={{ href: '/client-engine/', label: 'For creators' }} />
 
         <main>
 
@@ -329,7 +300,7 @@ function App() {
           </section>
 
           {/* 6 · CONTACT */}
-          <section className="chapter chapter-ink" id="contact" style={tab(6)} aria-labelledby="contact-title">
+          <section className="chapter chapter-ink" id="contact" style={tabStyle(6, true)} aria-labelledby="contact-title">
             <header className="divider">
               <h2 id="contact-title"><span className="num">6</span> Tell me what's breaking</h2>
               <p>A few lines is enough. It goes straight to chad@salesteamio.com and I reply within one business day.</p>
@@ -338,14 +309,8 @@ function App() {
           </section>
         </main>
 
-        <footer className="colophon">
-          <p>Sales Team.io LLC</p>
-          <p><a href="mailto:chad@salesteamio.com">chad@salesteamio.com</a> · <a href="https://linkedin.com/in/chadpitton">LinkedIn</a> · <a href="/client-engine/">Client Engine</a></p>
-          <p className="rev">Rev. October 2026</p>
-        </footer>
-
-      </div>
-    </div>
+        <SiteFooter />
+    </Sheet>
   </>
 }
 
