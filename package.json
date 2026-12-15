@@ -8,8 +8,10 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "oxlint src && html-validate index.html client-engine/index.html client-engine/thanks/index.html kit/index.html privacy/index.html terms/index.html work/index.html",
+    "test": "playwright test",
+    "thumbs:demo": "node scripts/demo-thumbs.mjs",
     "test:a11y": "playwright test",
-    "check": "npm run lint && npm run build && npm run test:a11y"
+    "check": "npm run lint && npm run build && npm test"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",

@@ -106,18 +106,30 @@ test('no horizontal overflow on mobile', async ({ page }, testInfo) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 
-test('mobile sticky CTA shows at the top and steps aside at the form', async ({ page }, testInfo) => {
+test('there is no floating CTA bar on a phone; the shared header carries the way home', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile', 'mobile-only behavior')
   await page.goto('/client-engine/')
-  const bar = page.locator('.sticky-cta')
-  await expect(bar).toBeVisible()
-  await page.locator('#teardown').scrollIntoViewIfNeeded()
+  await expect(page.locator('.sticky-bar, .sticky-cta')).toHaveCount(0)
   await page.locator('#teardown').evaluate(el => el.scrollIntoView())
-  await expect(bar).toBeHidden()
+  await expect(page.locator('header.site-header')).toBeInViewport()
+  const fixed = await page.evaluate(() => [...document.querySelectorAll('body *:not(.skip)')].filter(el => getComputedStyle(el).position === 'fixed' && el.getBoundingClientRect().height > 0).map(el => el.className))
+  expect(fixed).toEqual([])
 })
 
-test('home page links to the client engine page', async ({ page }) => {
+test('the teardown form sits below the sticky header when reached by its anchor', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/client-engine/#teardown')
+  await expect.poll(() => page.locator('#teardown h2').evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(64)
+})
+
+test('home page links to the client engine page', async ({ page }, testInfo) => {
   await page.goto('/')
-  await expect(page.locator('a[href="/client-engine/"]').first()).toHaveAttribute('href', '/client-engine/')
-  await expect(page.locator('#primary-navigation a[href="/client-engine/"]')).toHaveText('For creators')
+  await expect(page.locator('footer.site-footer').getByRole('link', { name: 'Client Engine' })).toHaveAttribute('href', '/client-engine/')
+  const header = page.locator('header.site-header')
+  if (testInfo.project.name === 'mobile') {
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    await expect(header.locator('#site-menu').getByRole('link', { name: 'Client Engine' })).toHaveAttribute('href', '/client-engine/')
+  } else {
+    await expect(header.locator('nav[aria-label="Offers"]').getByRole('link', { name: 'Client Engine' })).toHaveAttribute('href', '/client-engine/')
+  }
 })

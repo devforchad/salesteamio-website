@@ -31,7 +31,7 @@ export default defineConfig({
       url: OVERRIDE_URL,
       reuseExistingServer: false,
       timeout: 120_000,
-      env: { VITE_FORM_ENDPOINT: OVERRIDE_ENDPOINT },
+      env: { VITE_FORM_ENDPOINT: OVERRIDE_ENDPOINT, VITE_BOOKING_URL: 'https://scheduler.example.test/chad' },
     },
   ],
   projects: [

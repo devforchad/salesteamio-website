@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import './site.css'
-import { Sheet, SiteFooter, SiteHeader, tabStyle, type Tab } from './layout'
+import { SiteFooter, SiteHeader } from './layout'
 
 type Page = 'privacy' | 'terms'
 
@@ -8,7 +8,7 @@ const email = 'chad@salesteamio.com'
 const mail = <a href={`mailto:${email}`}>{email}</a>
 
 const privacy = <>
-  <h1>Privacy</h1>
+  <h1 className="h1-page">Privacy</h1>
   <p className="updated">Last updated: October 2026</p>
 
   <h2>Who we are</h2>
@@ -41,7 +41,7 @@ const privacy = <>
 </>
 
 const terms = <>
-  <h1>Terms</h1>
+  <h1 className="h1-page">Terms</h1>
   <p className="updated">Last updated: October 2026</p>
 
   <h2>Services</h2>
@@ -69,21 +69,18 @@ const terms = <>
   <p>{mail}</p>
 </>
 
-const tabs = (page: Page): Tab[] => [
-  { href: '/privacy/', label: 'Privacy', current: page === 'privacy' },
-  { href: '/terms/', label: 'Terms', current: page === 'terms' },
-]
-
 function App({ page }: { page: Page }) {
-  return <Sheet>
-    <SiteHeader tabs={tabs(page)} cta={{ href: `mailto:${email}`, label: 'Email Chad' }} other={{ href: '/', label: 'Home' }} tagline="Systems for sales teams, coaches and creators" />
+  return <>
+    <SiteHeader />
     <main id="main">
-      <article className="prose" style={tabStyle(page === 'privacy' ? 1 : 2)}>
-        {page === 'privacy' ? privacy : terms}
+      <article className="prose">
+        <div className="container">
+          {page === 'privacy' ? privacy : terms}
+        </div>
       </article>
     </main>
     <SiteFooter />
-  </Sheet>
+  </>
 }
 
 const root = document.getElementById('root')!

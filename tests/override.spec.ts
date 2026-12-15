@@ -83,3 +83,23 @@ test('no build ships a third-party form provider or API key', async ({ page }) =
     expect(body).not.toContain('access_key')
   }
 })
+
+// The override build is also made with VITE_BOOKING_URL set.
+const BOOKING = 'https://scheduler.example.test/chad'
+
+test('a valid https VITE_BOOKING_URL adds Book a call links to hero and contact, never replacing the form CTA', async ({ page }) => {
+  await page.goto('/')
+  for (const scope of ['#top', '#contact']) {
+    const link = page.locator(scope).getByRole('link', { name: /Book a call/ })
+    await expect(link, scope).toHaveCount(1)
+    await expect(link).toHaveAttribute('href', BOOKING)
+    await expect(link).toHaveAttribute('target', '_blank')
+    expect(await link.getAttribute('rel')).toMatch(/noopener/)
+    expect(await link.getAttribute('rel')).toMatch(/noreferrer/)
+    await expect(link).toContainText('↗')
+  }
+  await expect(page.locator('#top').getByRole('link', { name: 'Tell Chad what’s breaking' })).toHaveAttribute('href', '#contact')
+  await expect(page.locator('#contact form')).toHaveCount(1)
+  expect(await page.locator('body').innerText()).not.toMatch(/call (is )?booked/i)
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+})

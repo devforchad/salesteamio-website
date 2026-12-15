@@ -1,8 +1,8 @@
 import { createRoot } from 'react-dom/client'
 import './site.css'
-import './kit.css'
+import './pages.css'
 import { FormMessage, Honeypot, normalizeHandle, useFormSubmit } from './forms'
-import { Sheet, SiteFooter, SiteHeader, tabStyle, useScrollSpy, type Tab } from './layout'
+import { SiteFooter, SiteHeader } from './layout'
 
 // Stripe Payment Link for the kit. Empty until Chad creates it in Stripe;
 // while empty, the buy buttons scroll to the waitlist form instead.
@@ -10,13 +10,6 @@ const KIT_PAYMENT_LINK = import.meta.env.VITE_KIT_PAYMENT_LINK?.trim() || ''
 
 const buyHref = KIT_PAYMENT_LINK || '#waitlist'
 const buyLabel = KIT_PAYMENT_LINK ? 'Get the kit for $27 ↗' : 'Join the launch list'
-
-const tabs: Tab[] = [
-  { href: '#top', label: 'Overview' },
-  { href: '#inside', label: 'What’s inside' },
-  { href: '#who', label: 'Who it’s for' },
-  { href: '#faq', label: 'FAQ' },
-]
 
 // module number, name, what it does
 const modules = [
@@ -61,8 +54,8 @@ const faqs: [string, React.ReactNode][] = [
   ['Can you just build it for me?', <>Yes, that’s <a href="/client-engine/">Client Engine</a>.</>],
 ]
 
-function Head({ n, id, children }: { n: number; id: string; children: React.ReactNode }) {
-  return <header className="divider"><h2 id={id}><span className="num">{n}</span> {children}</h2></header>
+function Head({ id, children }: { id: string; children: React.ReactNode }) {
+  return <div className="section-head"><h2 id={id}>{children}</h2></div>
 }
 
 function BuyButton() {
@@ -82,15 +75,15 @@ function Waitlist() {
   })
   return <div aria-live="polite" aria-atomic="true">
     {status === 'success'
-      ? <div className="quick"><div className="form-confirmation" role="status"><h3>You’re on the list</h3><p>I’ll email you when the kit is live.</p></div></div>
-      : <form className="quick" onSubmit={submit}>
-        <div className="fld"><label htmlFor="w-name">Name</label><input id="w-name" name="name" required autoComplete="name" /></div>
-        <div className="fld"><label htmlFor="w-email">Email</label><input id="w-email" name="email" type="email" required autoComplete="email" /></div>
-        <div className="fld"><label htmlFor="w-ig">Instagram handle <span>optional</span></label><input id="w-ig" name="instagram" placeholder="@yourhandle" autoComplete="off" autoCapitalize="none" /></div>
+      ? <div className="card"><div className="form-confirmation" role="status"><h3>You’re on the list</h3><p>I’ll email you when the kit is live.</p></div></div>
+      : <form className="card waitlist-form" onSubmit={submit}>
+        <div className="field"><label htmlFor="w-name">Name</label><input id="w-name" name="name" required autoComplete="name" /></div>
+        <div className="field"><label htmlFor="w-email">Email</label><input id="w-email" name="email" type="email" required autoComplete="email" /></div>
+        <div className="field"><label htmlFor="w-ig">Instagram handle <span>optional</span></label><input id="w-ig" name="instagram" placeholder="@yourhandle" autoComplete="off" autoCapitalize="none" /></div>
         <Honeypot />
-        <div className="quick-actions">
+        <div className="form-actions">
           <button className="btn" type="submit" disabled={status === 'submitting'}>{status === 'submitting' ? 'Adding you…' : 'Join the launch list'}</button>
-          <p className="fine"><a href="/privacy/">Privacy</a></p>
+          <p className="fine"><a className="privacy-link" href="/privacy/">Privacy</a></p>
         </div>
         <FormMessage status={status} failure="You weren’t added." />
       </form>}
@@ -98,14 +91,14 @@ function Waitlist() {
 }
 
 function App() {
-  useScrollSpy('top')
-  return <Sheet>
-    <SiteHeader tabs={tabs} cta={{ href: buyHref, label: buyLabel }} other={{ href: '/', label: 'Sales teams' }} tagline="Lead systems for coaches and creators" />
-    <main>
+  return <>
+    <SiteHeader current="kit" />
+    <main id="main">
       {/* 1 · OVERVIEW */}
-      <section className="cover" id="top" style={tabStyle(1)} aria-labelledby="cover-title">
-        <div className="cover-main">
-          <h1 id="cover-title">Stop losing the followers your content already won.</h1>
+      <section className="page-hero" id="top" aria-labelledby="cover-title">
+        <div className="container page-hero-grid">
+        <div className="page-hero-main">
+          <h1 className="h1-page" id="cover-title">Stop losing the followers your content already won.</h1>
           <p className="lede">The do-it-yourself version of the 60-Second Lead Loop: a link-in-bio page template, a welcome email sequence, 50 hooks, DM scripts and AI prompts. Set it up in a week, without hiring anyone.</p>
           <div className="buy">
             <BuyButton />
@@ -114,18 +107,20 @@ function App() {
           <p className="fine">{KIT_PAYMENT_LINK ? 'One-time $27. Instant download.' : 'Launching shortly. Join the list and get it first at $27.'}</p>
           <p className="fine">Free first: <a className="link" href="/client-engine/#teardown">get a Lead Leak Teardown</a> of your current page.</p>
         </div>
-        <aside className="proof" aria-labelledby="week-title">
+        <aside className="card" aria-labelledby="week-title">
           <h2 id="week-title">Set up in 7 days</h2>
           <ol className="week">
             {week.map(([day, what]) => <li key={day}><b>{day}</b><span>{what}</span></li>)}
           </ol>
         </aside>
+        </div>
       </section>
 
       {/* 2 · WHAT'S INSIDE */}
-      <section className="chapter" id="inside" style={tabStyle(2)} aria-labelledby="inside-title">
-        <Head n={2} id="inside-title">Everything you need, nothing you don’t.</Head>
-        <table className="scope modules">
+      <section className="section section-alt" id="inside" aria-labelledby="inside-title">
+        <div className="container">
+        <Head id="inside-title">Everything you need, nothing you don’t.</Head>
+        <table className="table modules">
           <thead><tr><th scope="col">No.</th><th scope="col">Module</th><th scope="col">What it does</th></tr></thead>
           <tbody>
             {modules.map(([number, name, what]) => <tr key={number}>
@@ -133,11 +128,13 @@ function App() {
             </tr>)}
           </tbody>
         </table>
+      </div>
       </section>
 
       {/* 3 · WHO IT'S FOR */}
-      <section className="chapter" id="who" style={tabStyle(3)} aria-labelledby="who-title">
-        <Head n={3} id="who-title">Built for creators who already sell something.</Head>
+      <section className="section" id="who" aria-labelledby="who-title">
+        <div className="container">
+        <Head id="who-title">Built for creators who already sell something.</Head>
         <div className="fit">
           <div>
             <h3>For you if</h3>
@@ -153,23 +150,28 @@ function App() {
           <p>I'm Chad Pitton. I've built sales systems for online coaching and education businesses since 2020, and I run the CRM, sales tracking and AI setter for Supple Warriors. This kit is the do-it-yourself version of the Client Engine I build for creators.</p>
           <a className="link" href="https://demo.salesteamio.com/supple-warriors-sms-agent">Demo: the Supple Warriors AI setter ↗</a>
         </div>
+      </div>
       </section>
 
       {/* 4 · FAQ */}
-      <section className="chapter" id="faq" style={tabStyle(4)} aria-labelledby="faq-title">
-        <Head n={4} id="faq-title">Questions, answered.</Head>
+      <section className="section section-alt" id="faq" aria-labelledby="faq-title">
+        <div className="container">
+        <Head id="faq-title">Questions, answered.</Head>
         <div className="faq">
           {faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
         </div>
+      </div>
       </section>
 
-      {!KIT_PAYMENT_LINK && <section className="chapter waitlist" id="waitlist" style={tabStyle(4)} aria-labelledby="waitlist-title">
-        <header className="divider"><h2 id="waitlist-title">Get it first.</h2><p>Join the list and I’ll email you the moment the kit is live.</p></header>
+      {!KIT_PAYMENT_LINK && <section className="section" id="waitlist" aria-labelledby="waitlist-title">
+        <div className="container">
+        <div className="section-head"><h2 id="waitlist-title">Get it first.</h2><p className="lede">Join the list and I’ll email you the moment the kit is live.</p></div>
         <Waitlist />
+      </div>
       </section>}
     </main>
     <SiteFooter />
-  </Sheet>
+  </>
 }
 
 createRoot(document.getElementById('root')!).render(<App />)
