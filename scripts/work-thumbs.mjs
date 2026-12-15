@@ -13,7 +13,7 @@ const SITES = [
   ['pitton', 'https://demo.salesteamio.com/pitton/'],
   ['resurgence', 'https://demo.salesteamio.com/rehab/quiz.html?clean=1'],
   ['sales-team-io', 'https://salesteamio.com/'],
-  ['pvb', 'https://demo.salesteamio.com/pvb/'],
+  ['pvb', 'https://demo.salesteamio.com/pvb-site/v2/?theme=dark'],
 ]
 
 mkdirSync('public/work', { recursive: true })
