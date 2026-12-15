@@ -7,7 +7,7 @@ export const VIEWPORTS = [
   { width: 768, height: 1024 },
   { width: 1280, height: 800 },
 ]
-export const HOME_ANCHORS = ['top', 'problems', 'services', 'work', 'demos', 'method', 'about', 'contact']
+export const HOME_ANCHORS = ['top', 'problems', 'services', 'work', 'method', 'about', 'contact']
 
 // Everything that sticks out past the viewport, ignoring zero-size and
 // visually hidden helpers (the honeypot, .sr text).

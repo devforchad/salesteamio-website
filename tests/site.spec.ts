@@ -28,12 +28,11 @@ test('renders the redesigned home page in the briefed order with the selected co
   await expect(page.locator('#top').getByRole('link', { name: 'See the work' })).toHaveAttribute('href', '#work')
 
   const ids = await page.locator('main > section').evaluateAll(els => els.map(el => el.id))
-  expect(ids).toEqual(['top', 'problems', 'services', 'work', 'demos', 'method', 'about', 'contact'])
+  expect(ids).toEqual(['top', 'problems', 'services', 'work', 'method', 'about', 'contact'])
   const headings = [
     ['problems', 'Where good leads get stuck.'],
     ['services', 'What I can build with you.'],
     ['work', 'Working systems, not a slide deck.'],
-    ['demos', 'Try the kind of work I build.'],
     ['method', 'Map it. Build it. Make it yours.'],
     ['about', 'The person who scopes it builds it.'],
     ['contact', 'Tell me where the handoff breaks.'],
@@ -194,4 +193,10 @@ test('has no automatically detectable accessibility violations', async ({ page }
   await page.goto('/')
   const results = await new AxeBuilder({ page }).analyze()
   expect(results.violations).toEqual([])
+})
+
+test('the demos section is hidden from the home page for now', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('#demos')).toHaveCount(0)
+  await expect(page.getByText('Try the kind of work I build.')).toHaveCount(0)
 })

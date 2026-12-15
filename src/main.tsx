@@ -82,6 +82,9 @@ const supporting = [
 
 // One compact entry per public demo. Add or remove a card with a one-line edit.
 // Image: a 4:3 WebP from scripts/demo-thumbs.mjs; omit it to show a typographic card.
+// Home 'Try the kind of work I build' section is hidden for now (Chad, Dec 2026). Set true to bring it back.
+const SHOW_DEMOS = false
+
 type Demo = { title: string; description: string; url: string; image?: string; alt?: string }
 const demos: Demo[] = [
   {
@@ -234,18 +237,18 @@ function App() {
         </div>
       </section>
 
-      {/* 5 · DEMOS */}
-      <section className="section section-alt" id="demos" aria-labelledby="demos-title">
+      {/* 5 · DEMOS (hidden while SHOW_DEMOS is false) */}
+      {SHOW_DEMOS && <section className="section section-alt" id="demos" aria-labelledby="demos-title">
         <div className="container">
           <div className="section-head"><h2 id="demos-title">Try the kind of work I build.</h2></div>
           <div className={`demo-grid${demos.length === 1 ? ' demo-grid-single' : ''}`}>
             {demos.map(d => <DemoCard demo={d} key={d.url} feature={demos.length === 1} />)}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* 6 · METHOD */}
-      <section className="section" id="method" aria-labelledby="method-title">
+      <section className={SHOW_DEMOS ? 'section' : 'section section-alt'} id="method" aria-labelledby="method-title">
         <div className="container">
           <div className="section-head"><h2 id="method-title">Map it. Build it. Make it yours.</h2></div>
           <ol className="steps">
@@ -261,7 +264,7 @@ function App() {
       </section>
 
       {/* 7 · FOUNDER */}
-      <section className="section section-alt" id="about" aria-labelledby="about-title">
+      <section className={SHOW_DEMOS ? 'section section-alt' : 'section'} id="about" aria-labelledby="about-title">
         <div className="container about">
           <div className="about-text">
             <h2 id="about-title">The person who scopes it builds it.</h2>

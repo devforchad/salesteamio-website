@@ -1,7 +1,8 @@
+// DOM tests skipped while SHOW_DEMOS is false in src/main.tsx; un-skip when the section returns.
 import { expect, test } from '@playwright/test'
 import { readFileSync, statSync } from 'node:fs'
 
-test('the public demos section shows only the Pitton demo, driven by one data array', async ({ page }) => {
+test.skip('the public demos section shows only the Pitton demo, driven by one data array', async ({ page }) => {
   await page.goto('/')
   const cards = page.locator('#demos article')
   await expect(cards).toHaveCount(1)
@@ -14,7 +15,7 @@ test('the public demos section shows only the Pitton demo, driven by one data ar
   await expect(page.locator('a[href*="kmmarine"], a[href*="rehab"], a[href*="jamie"]')).toHaveCount(0)
 })
 
-test('the Pitton thumbnail is a real 4:3 WebP under 60 KB with intrinsic size and alt', async ({ page }) => {
+test.skip('the Pitton thumbnail is a real 4:3 WebP under 60 KB with intrinsic size and alt', async ({ page }) => {
   const file = new URL('../public/assets/demo-pitton.webp', import.meta.url)
   expect(statSync(file).size).toBeLessThanOrEqual(60 * 1024)
   const b = readFileSync(file)
@@ -43,7 +44,7 @@ test('the refresh script exists and is configured for the Pitton demo', () => {
   expect(script).toContain('public/assets')
 })
 
-test('a single demo renders as a horizontal feature card from 768px with a visible Open the demo button', async ({ page }) => {
+test.skip('a single demo renders as a horizontal feature card from 768px with a visible Open the demo button', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/')
   const card = page.locator('#demos article')
