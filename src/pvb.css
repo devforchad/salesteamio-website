@@ -1,4 +1,4 @@
-/* /work/ portfolio page: unlisted (noindex). Tokens, header and footer come from site.css. */
+/* /pvbmodernwellness/ portfolio page (standalone): unlisted (noindex). Tokens, header and footer come from site.css. */
 
 .w-wrap{width:100%;max-width:1184px;margin:0 auto;padding:0 var(--gutter)}
 .w-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -46,3 +46,7 @@ h1,h2{text-wrap:balance}
   .w-feature-shot{aspect-ratio:auto;height:100%;min-height:340px}
   .w-feature-body{justify-content:center}}
 @media (max-width:767px){.w-btn{width:100%}}
+
+/* Standalone frame: no main-site nav or footer */
+.c-foot{margin-top:72px;padding:28px 0 36px;border-top:1px solid var(--line);color:var(--ink-soft);font-size:.9375rem}
+.c-foot a{color:var(--accent-deep);display:inline-block;padding:10px 0}

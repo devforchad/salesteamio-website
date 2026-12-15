@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-test('/work/ lists every portfolio site with a working thumbnail and button', async ({ page }) => {
-  await page.goto('/work/')
+test('/pvbmodernwellness/ lists every portfolio site with a working thumbnail and button', async ({ page }) => {
+  await page.goto('/pvbmodernwellness/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
   const sites: [string, string][] = [
@@ -30,9 +30,22 @@ test('/work/ lists every portfolio site with a working thumbnail and button', as
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 })
 
-test('/work/ is not linked from the home page nav or the sitemap', async ({ page, request }) => {
-  await page.goto('/')
-  await expect(page.locator('a[href="/work/"]')).toHaveCount(0)
+test('/pvbmodernwellness/ is not linked from the main site or the sitemap', async ({ page, request }) => {
+  for (const path of ['/', '/client-engine/', '/kit/']) {
+    await page.goto(path)
+    await expect(page.locator('a[href*="pvbmodernwellness"], a[href*="/work/"]'), path).toHaveCount(0)
+  }
   const sitemap = await (await request.get('/sitemap.xml')).text()
+  expect(sitemap).not.toContain('pvbmodernwellness')
   expect(sitemap).not.toContain('/work/')
+})
+
+test('/pvbmodernwellness/ stands alone: no main-site menu, nav links or shared footer', async ({ page }) => {
+  await page.goto('/pvbmodernwellness/')
+  await expect(page.locator('header.site-header')).toBeVisible()
+  await expect(page.locator('header.site-header a')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Open menu' })).toHaveCount(0)
+  await expect(page.locator('footer.site-footer')).toHaveCount(0)
+  await expect(page.locator('footer.c-foot').getByRole('link', { name: 'chad@salesteamio.com' })).toHaveAttribute('href', 'mailto:chad@salesteamio.com')
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://salesteamio.com/pvbmodernwellness/')
 })

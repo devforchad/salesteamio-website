@@ -20,7 +20,7 @@ test('the footer links to privacy and terms on every public page', async ({ page
 })
 
 test('the shared footer carries the original contact paths, both offers and the real year', async ({ page }) => {
-  for (const path of ['/', '/client-engine/', '/kit/', '/privacy/', '/terms/', '/work/', '/client-engine/thanks/']) {
+  for (const path of ['/', '/client-engine/', '/kit/', '/privacy/', '/terms/', '/client-engine/thanks/']) {
     await page.goto(path)
     const footer = page.locator('footer.site-footer')
     await expect(footer.getByRole('link', { name: 'Client Engine' }), path).toHaveAttribute('href', '/client-engine/')

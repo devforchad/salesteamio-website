@@ -13,7 +13,7 @@ export default defineConfig({
         kit: fileURLToPath(new URL('kit/index.html', import.meta.url)),
         privacy: fileURLToPath(new URL('privacy/index.html', import.meta.url)),
         terms: fileURLToPath(new URL('terms/index.html', import.meta.url)),
-        work: fileURLToPath(new URL('work/index.html', import.meta.url)),
+        pvbmodernwellness: fileURLToPath(new URL('pvbmodernwellness/index.html', import.meta.url)),
       },
     },
   },

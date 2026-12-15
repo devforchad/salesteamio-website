@@ -211,7 +211,7 @@ test('desktop nav shows the four section links, the contact button and the secon
 
 test('other pages point the shared nav home and mark the current page', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  for (const [path, current] of [['/client-engine/', 'Client Engine'], ['/kit/', 'Kit'], ['/privacy/', null], ['/work/', null]] as const) {
+  for (const [path, current] of [['/client-engine/', 'Client Engine'], ['/kit/', 'Kit'], ['/privacy/', null]] as const) {
     await page.goto(path)
     const header = page.locator('header.site-header')
     await expect(header.getByRole('link', { name: 'Services', exact: true }), path).toHaveAttribute('href', '/#services')
