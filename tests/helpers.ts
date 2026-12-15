@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-export const ROUTES = ['/', '/client-engine/', '/client-engine/thanks/', '/kit/', '/privacy/', '/terms/', '/pvbmodernwellness/']
+export const ROUTES = ['/', '/client-engine/', '/client-engine/thanks/', '/kit/', '/privacy/', '/terms/', '/work/']
 export const VIEWPORTS = [
   { width: 360, height: 780 },
   { width: 390, height: 844 },

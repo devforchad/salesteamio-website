@@ -1,10 +1,10 @@
 import { createRoot } from 'react-dom/client'
 import './site.css'
-import './pvb.css'
+import './work.css'
 import { contactEmail as CONTACT_EMAIL } from './contact'
 import { Lockup } from './layout'
 
-// /pvbmodernwellness/ is a standalone, unlisted portfolio page: no main-site menu or footer, static HTML for its content.
+// /work/ is a standalone, unlisted portfolio page: no main-site menu or footer, static HTML for its content.
 function PortfolioHeader() {
   return <>
     <a className="skip" href="#main">Skip to content</a>

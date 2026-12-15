@@ -6,10 +6,11 @@
     <meta name="robots" content="noindex">
     <title>Page not found | Sales Team IO</title>
     <script>
-      // GitHub Pages paths are case-sensitive: send any capitalisation of /pvbmodernwellness, and the old /work/ link, to /pvbmodernwellness/.
+      // The PVB site moved to demo.salesteamio.com: forward any capitalisation of the old salesteamio.com/pvbmodernwellness link.
       (function () {
         var p = location.pathname.replace(/\/+$/, '').toLowerCase();
-        if (p === '/pvbmodernwellness' || p === '/work') location.replace('/pvbmodernwellness/' + location.search + location.hash);
+        if (p === '/pvbmodernwellness') location.replace('https://demo.salesteamio.com/pvbmodernwellness/');
+        else if (p === '/work') location.replace('/work/' + location.search + location.hash);
       })();
     </script>
     <style>
