@@ -203,7 +203,7 @@ function App() {
               <ul className="ticks">{s.items.map(item => <li key={item}>{item}</li>)}</ul>
             </article>)}
           </div>
-          <p className="tools">Close · n8n · Zapier · Stripe · Calendly · Google Sheets</p>
+          <p className="tools">Close · HubSpot · GoHighLevel · n8n · Zapier · Stripe</p>
           <div className="services-foot">
             <p>Need the site as well? I build lead-capture websites for local service businesses and connect the form to what happens next.</p>
             <a className="btn" href="#contact">{CONTACT_LABEL}</a>
