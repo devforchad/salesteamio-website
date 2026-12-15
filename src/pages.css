@@ -104,7 +104,7 @@
 .buy{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:32px}
 @media (max-width:767px){.buy{flex-direction:column;align-items:stretch}.buy .link{display:flex;align-items:center;justify-content:center;min-height:44px}}
 .page-hero-main>.fine{margin-top:12px}
-.page-hero-main>.fine .link{display:inline-flex;align-items:center;min-height:44px;font-size:inherit}
+.page-hero-main>.fine .link{display:inline;padding:12px 0;margin:-12px 0;font-size:inherit}
 .week{list-style:none;margin:8px 0 0;padding:0}
 .week li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
 .week li:last-child{border-bottom:0}

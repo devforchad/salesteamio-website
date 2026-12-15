@@ -66,7 +66,7 @@ test('problems and services carry the briefed cards, tool line and shared CTA', 
     await expect(page.locator('#services h3', { hasText: t })).toBeVisible()
   }
   for (const card of await page.locator('#services article').all()) await expect(card.locator('li')).toHaveCount(2)
-  await expect(page.locator('#services')).toContainText('Close · HubSpot · GoHighLevel · n8n · Zapier · Stripe')
+  await expect(page.locator('#services')).toContainText('Close · n8n · Zapier · Stripe · Calendly · Google Sheets')
   await expect(page.locator('#services')).toContainText('Need the site as well? I build lead-capture websites for local service businesses and connect the form to what happens next.')
   await expect(page.locator('#services').getByRole('link', { name: 'Tell Chad what’s breaking' })).toHaveAttribute('href', '#contact')
 })

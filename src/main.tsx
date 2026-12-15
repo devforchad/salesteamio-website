@@ -135,14 +135,15 @@ function ContactForm() {
   </form>
 }
 
-function DemoCard({ demo }: { demo: Demo }) {
-  return <article className="card demo card-lift">
+function DemoCard({ demo, feature = false }: { demo: Demo; feature?: boolean }) {
+  return <article className={`card demo card-lift${feature ? ' demo-feature' : ''}`}>
     {demo.image
       ? <img className="demo-shot" src={demo.image} width="800" height="600" alt={demo.alt ?? ''} loading="lazy" decoding="async" />
       : <div className="demo-shot demo-shot-type" aria-hidden="true"><BrandMark /><span>{demo.title}</span></div>}
     <div className="demo-body">
       <h3><a className="demo-link" href={demo.url} target="_blank" rel="noopener noreferrer">{demo.title} <span aria-hidden="true">↗</span><span className="sr"> (opens in a new tab)</span></a></h3>
       <p>{demo.description}</p>
+      {feature && <a className="btn demo-open" href={demo.url} target="_blank" rel="noopener noreferrer">Open the demo <span aria-hidden="true">↗</span><span className="sr"> (opens in a new tab)</span></a>}
     </div>
   </article>
 }
@@ -202,7 +203,7 @@ function App() {
               <ul className="ticks">{s.items.map(item => <li key={item}>{item}</li>)}</ul>
             </article>)}
           </div>
-          <p className="tools">Close · HubSpot · GoHighLevel · n8n · Zapier · Stripe</p>
+          <p className="tools">Close · n8n · Zapier · Stripe · Calendly · Google Sheets</p>
           <div className="services-foot">
             <p>Need the site as well? I build lead-capture websites for local service businesses and connect the form to what happens next.</p>
             <a className="btn" href="#contact">{CONTACT_LABEL}</a>
@@ -237,8 +238,8 @@ function App() {
       <section className="section section-alt" id="demos" aria-labelledby="demos-title">
         <div className="container">
           <div className="section-head"><h2 id="demos-title">Try the kind of work I build.</h2></div>
-          <div className="demo-grid">
-            {demos.map(d => <DemoCard demo={d} key={d.url} />)}
+          <div className={`demo-grid${demos.length === 1 ? ' demo-grid-single' : ''}`}>
+            {demos.map(d => <DemoCard demo={d} key={d.url} feature={demos.length === 1} />)}
           </div>
         </div>
       </section>
@@ -284,6 +285,7 @@ function App() {
             <div className="contact-invite">
               <h2 id="contact-title">Tell me where the handoff breaks.</h2>
               <p className="lede">A few lines about your tools, your team and what keeps going wrong are enough to start.</p>
+              <p className="mail">Prefer email? <a href="mailto:chad@salesteamio.com">chad@salesteamio.com</a></p>
               <BookCall className="btn btn-outline-light" />
             </div>
             <div className="contact-form"><ContactForm /></div>

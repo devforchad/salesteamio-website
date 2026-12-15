@@ -89,7 +89,7 @@ function TeardownForm() {
       </div>
       <div className="field"><label htmlFor="t-name">Your name</label><input id="t-name" name="name" autoComplete="name" required /></div>
       <div className="field"><label htmlFor="t-email">Email</label><input id="t-email" name="email" type="email" autoComplete="email" required /></div>
-      <div className="check wide"><input id="t-consent" name="consent" type="checkbox" required /><label htmlFor="t-consent">Email me my teardown and occasional follow-ups. Unsubscribe any time. <a href="/privacy/">Privacy</a></label></div>
+      <label className="check wide" htmlFor="t-consent"><input id="t-consent" name="consent" type="checkbox" required /><span>Email me my teardown and occasional follow-ups. Unsubscribe any time. <a href="/privacy/">Privacy</a></span></label>
     </div>
     <Honeypot />
     <div className="form-actions">
