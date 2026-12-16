@@ -18,7 +18,7 @@ test('hero handoff diagram is a labelled illustration with one active node and c
 test('on a phone the text and action come before the diagram', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
-  const cta = (await page.locator('#top').getByRole('link', { name: 'Tell Chad what’s breaking' }).boundingBox())!
+  const cta = (await page.locator('#top').getByRole('link', { name: 'Tell me what’s breaking' }).boundingBox())!
   const diagram = (await page.locator('.handoff').boundingBox())!
   expect(cta.y).toBeLessThan(diagram.y)
   expect(cta.y + cta.height).toBeLessThan(844) // the action is on the first screen

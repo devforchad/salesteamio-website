@@ -142,7 +142,7 @@ test('mobile menu: opens, traps focus, locks body, scrolls inside and dismisses 
   for (const name of ['Services', 'Work', 'How it works', 'About', 'Client Engine', 'Creator Funnel Kit']) {
     await expect(menu.getByRole('link', { name, exact: true })).toBeVisible()
   }
-  await expect(menu.getByRole('link', { name: 'Tell Chad what’s breaking' })).toHaveAttribute('href', '#contact')
+  await expect(menu.getByRole('link', { name: 'Tell me what’s breaking' })).toHaveAttribute('href', '#contact')
   for (let i = 0; i < 14; i++) {
     await page.keyboard.press('Tab')
     expect(await page.evaluate(() => !!document.activeElement?.closest('#site-menu')), `tab ${i}`).toBe(true)
@@ -203,7 +203,7 @@ test('desktop nav shows the four section links, the contact button and the secon
   for (const [name, href] of [['Services', '#services'], ['Work', '#work'], ['How it works', '#method'], ['About', '#about']]) {
     await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('href', href)
   }
-  await expect(page.locator('header.site-header').getByRole('link', { name: 'Tell Chad what’s breaking' })).toHaveAttribute('href', '#contact')
+  await expect(page.locator('header.site-header').getByRole('link', { name: 'Tell me what’s breaking' })).toHaveAttribute('href', '#contact')
   await expect(page.locator('header.site-header').getByRole('link', { name: 'Client Engine' })).toHaveAttribute('href', '/client-engine/')
   await expect(page.locator('header.site-header').getByRole('link', { name: 'Kit', exact: true })).toHaveAttribute('href', '/kit/')
   await expect(page.getByRole('button', { name: 'Open menu' })).toBeHidden()
@@ -216,7 +216,7 @@ test('other pages point the shared nav home and mark the current page', async ({
     const header = page.locator('header.site-header')
     await expect(header.getByRole('link', { name: 'Services', exact: true }), path).toHaveAttribute('href', '/#services')
     await expect(header.getByRole('link', { name: 'How it works', exact: true }), path).toHaveAttribute('href', '/#method')
-    await expect(header.getByRole('link', { name: 'Tell Chad what’s breaking' }), path).toHaveAttribute('href', '/#contact')
+    await expect(header.getByRole('link', { name: 'Tell me what’s breaking' }), path).toHaveAttribute('href', '/#contact')
     if (current) await expect(header.getByRole('link', { name: current, exact: true })).toHaveAttribute('aria-current', 'page')
     else await expect(header.locator('[aria-current="page"]')).toHaveCount(0)
   }

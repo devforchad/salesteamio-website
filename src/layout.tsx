@@ -18,7 +18,7 @@ const sections = (isHome: boolean) => [
   { href: home(isHome, 'about'), label: 'About' },
 ]
 
-const CONTACT_LABEL = 'Tell Chad what’s breaking'
+const CONTACT_LABEL = 'Tell me what’s breaking'
 
 export function BrandMark({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
   const ink = tone === 'dark' ? '#10263B' : '#F3F8FB'

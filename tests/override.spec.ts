@@ -17,7 +17,7 @@ async function fillContact(page: import('@playwright/test').Page) {
 }
 
 const submitContact = (page: import('@playwright/test').Page) =>
-  page.locator('#contact').getByRole('button', { name: /Send to Chad|Sending/ })
+  page.locator('#contact').getByRole('button', { name: /Send message|Sending/ })
 
 test('VITE_FORM_ENDPOINT overrides the baked-in default', async ({ page }) => {
   let overrideHits = 0
@@ -98,7 +98,7 @@ test('a valid https VITE_BOOKING_URL adds Book a call links to hero and contact,
     expect(await link.getAttribute('rel')).toMatch(/noreferrer/)
     await expect(link).toContainText('↗')
   }
-  await expect(page.locator('#top').getByRole('link', { name: 'Tell Chad what’s breaking' })).toHaveAttribute('href', '#contact')
+  await expect(page.locator('#top').getByRole('link', { name: 'Tell me what’s breaking' })).toHaveAttribute('href', '#contact')
   await expect(page.locator('#contact form')).toHaveCount(1)
   expect(await page.locator('body').innerText()).not.toMatch(/call (is )?booked/i)
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
