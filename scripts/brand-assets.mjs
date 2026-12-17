@@ -1,7 +1,7 @@
 // Regenerate the favicon set and the social card from the vector masters.
 // Usage (from repo root): node scripts/brand-assets.mjs
-// Needs Playwright (devDependency). Output: public/favicon.svg, favicon-16.png,
-// favicon-32.png, apple-touch-icon.png and public/assets/social-card.jpg.
+// Needs Playwright (devDependency). Output: public/favicon.svg, favicon-16/32/48/96/192.png,
+// favicon.ico (16, 32 and 48 px), apple-touch-icon.png and public/assets/social-card.jpg.
 import { chromium } from '@playwright/test'
 import { readFileSync, writeFileSync } from 'node:fs'
 
@@ -53,7 +53,28 @@ const shot = async (html, path, w, h, opts = {}) => {
 }
 await shot(tile(16, 0.02, 80), 'public/favicon-16.png', 16, 16, { omitBackground: true })
 await shot(tile(32, 0.02, 80), 'public/favicon-32.png', 32, 32, { omitBackground: true })
+for (const n of [48, 96, 192]) await shot(tile(n, 0.02, 80), `public/favicon-${n}.png`, n, n, { omitBackground: true })
 await shot(tile(180, 0.12, 0), 'public/apple-touch-icon.png', 180, 180)
 await shot(card, 'public/assets/social-card.jpg', 1200, 630, { type: 'jpeg', quality: 92 })
 await browser.close()
-console.log('wrote favicon.svg, favicon-16/32.png, apple-touch-icon.png, social-card.jpg')
+
+// favicon.ico: PNG-in-ICO (6-byte ICONDIR, 16-byte ICONDIRENTRY per image, then the PNG bytes).
+const icoSizes = [16, 32, 48]
+const icoPngs = icoSizes.map(n => readFileSync(`public/favicon-${n}.png`))
+const icoHead = Buffer.alloc(6 + 16 * icoSizes.length)
+icoHead.writeUInt16LE(0, 0) // reserved
+icoHead.writeUInt16LE(1, 2) // type: icon
+icoHead.writeUInt16LE(icoSizes.length, 4)
+let icoOffset = icoHead.length
+icoSizes.forEach((n, i) => {
+  const e = 6 + 16 * i
+  icoHead.writeUInt8(n, e) // width
+  icoHead.writeUInt8(n, e + 1) // height
+  icoHead.writeUInt16LE(1, e + 4) // colour planes
+  icoHead.writeUInt16LE(32, e + 6) // bits per pixel
+  icoHead.writeUInt32LE(icoPngs[i].length, e + 8)
+  icoHead.writeUInt32LE(icoOffset, e + 12)
+  icoOffset += icoPngs[i].length
+})
+writeFileSync('public/favicon.ico', Buffer.concat([icoHead, ...icoPngs]))
+console.log('wrote favicon.svg, favicon-16/32/48/96/192.png, favicon.ico, apple-touch-icon.png, social-card.jpg')

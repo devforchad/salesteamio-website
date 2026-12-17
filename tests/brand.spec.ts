@@ -8,11 +8,21 @@ const png = (p: string) => { const b = pub(p); return { w: b.readUInt32BE(16), h
 test('icon files exist at the right sizes', () => {
   expect(png('favicon-16.png')).toEqual({ w: 16, h: 16, sig: 'PNG' })
   expect(png('favicon-32.png')).toEqual({ w: 32, h: 32, sig: 'PNG' })
+  expect(png('favicon-48.png')).toEqual({ w: 48, h: 48, sig: 'PNG' })
+  expect(png('favicon-96.png')).toEqual({ w: 96, h: 96, sig: 'PNG' })
+  expect(png('favicon-192.png')).toEqual({ w: 192, h: 192, sig: 'PNG' })
   expect(png('apple-touch-icon.png')).toEqual({ w: 180, h: 180, sig: 'PNG' })
   const svg = pub('favicon.svg').toString()
   expect(svg).toContain('<svg')
   expect(svg).toContain('#35adf2') // the blue nodes keep their brand colour
   expect(svg).not.toMatch(/<text/) // mark only, not the wordmark
+})
+
+test('favicon.ico is a 16/32/48 multi-image icon', () => {
+  const ico = pub('favicon.ico')
+  expect([...ico.subarray(0, 4)]).toEqual([0, 0, 1, 0])
+  expect(ico.readUInt16LE(4)).toBe(3)
+  expect([0, 1, 2].map(i => ico[6 + 16 * i])).toEqual([16, 32, 48])
 })
 
 test('the apple touch icon is solid navy with an inset mark', async ({ page }) => {
@@ -54,6 +64,9 @@ for (const path of ROUTES) {
     expect(await hrefOf('link[rel="icon"][type="image/svg+xml"]')).toBe('/favicon.svg')
     expect(await hrefOf('link[rel="icon"][sizes="32x32"]')).toBe('/favicon-32.png')
     expect(await hrefOf('link[rel="icon"][sizes="16x16"]')).toBe('/favicon-16.png')
+    expect(await hrefOf('link[rel="icon"][sizes="48x48"]')).toBe('/favicon-48.png')
+    expect(await hrefOf('link[rel="icon"][sizes="96x96"]')).toBe('/favicon-96.png')
+    expect(await hrefOf('link[rel="icon"][sizes="192x192"]')).toBe('/favicon-192.png')
     expect(await hrefOf('link[rel="apple-touch-icon"]')).toBe('/apple-touch-icon.png')
     const meta = (sel: string) => page.locator(`head meta[${sel}]`).getAttribute('content')
     expect(await meta('property="og:image"')).toBe('https://salesteamio.com/assets/social-card.jpg')
@@ -64,7 +77,7 @@ for (const path of ROUTES) {
     expect(await meta('name="twitter:image"')).toBe('https://salesteamio.com/assets/social-card.jpg')
     expect(await meta('name="twitter:image:alt"')).toMatch(/Sales Team IO/)
     expect(await meta('name="theme-color"')).toBe('#F7F7F4')
-    for (const href of ['/favicon.svg', '/favicon-16.png', '/favicon-32.png', '/apple-touch-icon.png', '/assets/social-card.jpg']) {
+    for (const href of ['/favicon.svg', '/favicon.ico', '/favicon-16.png', '/favicon-32.png', '/favicon-48.png', '/favicon-96.png', '/favicon-192.png', '/apple-touch-icon.png', '/assets/social-card.jpg']) {
       expect((await page.request.get(href)).status(), href).toBe(200)
     }
   })

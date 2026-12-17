@@ -29,7 +29,7 @@ The "Try the kind of work I build" cards are driven by one small `demos` array i
 
 ## Brand assets
 
-`node scripts/brand-assets.mjs` regenerates `public/favicon.svg`, `favicon-16.png`, `favicon-32.png`, `apple-touch-icon.png` (solid navy, about 12% inset) and the 1200x630 `public/assets/social-card.jpg` from the vector masters in `assets-src/brand/`.
+`node scripts/brand-assets.mjs` regenerates `public/favicon.svg`, `favicon-16.png`, `favicon-32.png`, `apple-touch-icon.png` (solid navy, about 12% inset) and the 1200x630 `public/assets/social-card.jpg` from the vector masters in `assets-src/brand/`. It also writes `favicon-48.png`, `favicon-96.png`, `favicon-192.png` and a multi-size `public/favicon.ico` (16, 32, 48 px) so Google Search can pick up a 48px-multiple icon.
 
 ## Client Engine page
 
