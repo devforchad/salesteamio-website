@@ -51,7 +51,7 @@ function useContactForm() {
 
 
 const bookingUrl = parseBookingUrl(import.meta.env.VITE_BOOKING_URL)
-const CONTACT_LABEL = 'Tell me what’s breaking'
+const CONTACT_LABEL = 'Tell Chad what’s breaking'
 const SW_DEMO = 'https://demo.salesteamio.com/supple-warriors-sms-agent'
 
 const handoff = ['Inquiry', 'Captured in CRM', 'Owner assigned', 'Follow-up queued', 'Exception to Chad / your team']
@@ -131,7 +131,7 @@ function ContactForm() {
     <div className="field wide"><label htmlFor="c-msg">What needs attention?</label><textarea id="c-msg" name="message" rows={5} required placeholder="Your tools, your team size, and what keeps going wrong."></textarea></div>
     <div className="form-honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
     <div className="wide form-actions">
-      <button className="btn btn-light" type="submit" disabled={sending}>{sending ? 'Sending…' : 'Send message'}</button>
+      <button className="btn btn-light" type="submit" disabled={sending}>{sending ? 'Sending…' : 'Send to Chad'}</button>
       <p className="fine"><a className="privacy-link" href="/privacy/">Privacy</a></p>
     </div>
     <FormMessage status={status} className="wide" />

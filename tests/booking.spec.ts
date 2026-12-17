@@ -13,6 +13,6 @@ test('by default no booking promise or link is shown anywhere', async ({ page })
   await page.goto('/')
   await expect(page.getByText(/book a call/i)).toHaveCount(0)
   await expect(page.locator('#top a.btn')).toHaveCount(1) // only the contact CTA
-  await expect(page.locator('#top').getByRole('link', { name: 'Tell me what’s breaking' })).toHaveAttribute('href', '#contact')
+  await expect(page.locator('#top').getByRole('link', { name: 'Tell Chad what’s breaking' })).toHaveAttribute('href', '#contact')
   await expect(page.locator('#contact').getByRole('link', { name: /Book a call/ })).toHaveCount(0)
 })
